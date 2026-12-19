@@ -2,7 +2,7 @@
 # Do not edit; change filters.yaml or upstream and regenerate.
 context:
   version: "3.1.1"
-  build_number: 1
+  build_number: 2
 
 package:
   name: pandoc-amsthm
@@ -22,7 +22,7 @@ build:
 
 requirements:
   run:
-    - pandoc-api ${{ pandoc_api }}.*
+    - pandoc-api ${{ pandoc_api }}
   run_constraints:
     - pandoc >=3.1.1
     - pandoc-wasm >=3.1.1

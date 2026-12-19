@@ -15,4 +15,4 @@ check = { cmd = "python scripts/gen-recipes.py --check", description = "Fail if 
 lint = { cmd = "python scripts/lint-recipes.py", description = "Check every recipe follows the dependency convention" }
 # Skips packages already in the dev channel, so only new recipes and build
 # numbers are built.
-build = { cmd = "rattler-build build --recipe-dir recipes --variant-config variants.yaml -c https://prefix.dev/{{ channel }} -c conda-forge --skip-existing all --output-dir output", args = [{ arg = "channel", default = "pandoc-forge/dev" }], description = "Build and test every recipe into output/, against pandoc from the dev channel" }
+build = { cmd = "python scripts/build.py {{ channel }}", args = [{ arg = "channel", default = "pandoc-forge/dev" }], description = "Build and test every recipe into output/, against pandoc from the dev channel" }

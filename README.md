@@ -44,7 +44,11 @@ Its other dependencies (Python, numpy, pyyaml, ...) come from conda-forge.
 
 **Version constraints describe interfaces, not quality.** A package constrains pandoc only for something it can't work without. A bug in some pandoc release is never a reason to refuse that pandoc: users should upgrade, but whatever pandoc they have, an environment that installs works at the API level. Its output is pandoc's responsibility. Note such bugs in a recipe comment or upstream's README instead.
 
-Every package depends on `pandoc-api <version>.*`, from [`variants.yaml`](variants.yaml). It is the AST the package speaks, and it keeps the package on pandoc-forge's pandoc. Each engine depends on the `pandoc-api` it speaks, so the two meet there, and no package needs a range of pandoc versions. This is where pandoc-forge sets its own standard: conda-forge, which has no `pandoc-api`, bounds pandoc's version as a proxy for the API (`pandoc >=2.11.0.4,<4`).
+These filters support `pandoc-api >=1.23,<1.25`, set in [variants.yaml](variants.yaml). Each engine still requires its own API series. A single filter build can therefore work with both Quarto’s pandoc 3.10 and pandoc 3.15. The range applies to filters tested here. A compiled JSON filter that always writes API 1.24 would fail with a 1.23 reader.
+
+List unversioned `pandoc` in the upstream suite’s test requirements. [scripts/build.py](scripts/build.py) expands that test into three environments for the same artifact, on dev and release builds. Pandoc 3.10 covers Quarto, 3.14 covers the last 1.23 engine and 3.15 covers 1.24. Python filters must preserve the engine’s API version and metadata order on a pass-through document.
+
+For a new API, test each filter on the new engine and the older supported engines before widening the range. Update the matrix and bump build numbers for changed dependencies. Keep a narrower range for any incompatible filter and adjust the matrix and lint for that recipe.
 
 | Kind | Example | Engine dependencies |
 |---|---|---|

@@ -120,7 +120,7 @@ def recipe(package, entry):
         "",
         "requirements:",
         "  run:",
-        "    - pandoc-api ${{ pandoc_api }}.*",
+        "    - pandoc-api ${{ pandoc_api }}",
     ]
     if required:
         # A Lua filter runs inside pandoc, so its minimum is a pandoc version;

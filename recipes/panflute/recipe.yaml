@@ -1,7 +1,7 @@
 # Written by hand: Python packages aren't generated from filters.yaml.
 context:
   version: "2.3.1"
-  build_number: 1
+  build_number: 2
 
 package:
   name: panflute
@@ -36,7 +36,7 @@ requirements:
     # The pandoc API panflute reads and writes. conda-forge bounds pandoc's
     # version instead (>=2.11.0.4,<4); the API is what panflute checks. A
     # library needs no engine, but whichever is installed is pandoc-forge's.
-    - pandoc-api ${{ pandoc_api }}.*
+    - pandoc-api ${{ pandoc_api }}
 
 tests:
   - python:
@@ -58,6 +58,12 @@ tests:
     script:
       - echo '# Testing' | pandoc -F panflute
       - panfl --help
+      # A pass-through document must keep the engine's API and metadata order.
+      - >-
+        printf '%s\n' --- 'z: last' 'a: first' 'nested:' '  y: second' '  b: third' --- hi > order.md
+      - pandoc order.md -t json > expected.json
+      - pandoc order.md -F panflute -t json > actual.json
+      - cmp expected.json actual.json
       - python -m pytest -v tests
 
 about:

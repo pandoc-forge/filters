@@ -12,6 +12,6 @@
 pandoc-amsthm:
   repo: ickc/pandoc-amsthm
   tag: v3.1.1
-  build: 1
+  build: 2
   license: BSD-3-Clause
   summary: amsthm theorem environments for pandoc and Quarto, as a Lua filter
