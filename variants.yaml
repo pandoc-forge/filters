@@ -4,7 +4,7 @@
 # 1.24), change it here, check the filters against the new pandoc, bump their
 # build numbers and rebuild.
 pandoc_api:
-  - "1.23"
+  - "1.24"
 # The oldest Python the noarch Python packages support and are tested with.
 # Kept equal to conda-forge's python_min, whose packages they install with.
 python_min:
