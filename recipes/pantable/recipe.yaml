@@ -1,7 +1,7 @@
 # Written by hand: Python packages aren't generated from filters.yaml.
 context:
   version: "0.15.0"
-  build_number: 1
+  build_number: 2
 
 package:
   name: pantable
@@ -37,7 +37,7 @@ requirements:
     # pandoc's grid table writer drops text in cells (3.6.3: `***Fruit***`
     # becomes `***`), a pandoc bug, so no reason to refuse it.
     - pandoc
-    - pandoc-api ${{ pandoc_api }}.*
+    - pandoc-api ${{ pandoc_api }}
   run_constraints:
     - coloredlogs >=14,<16
     - tabulate >=0.8,<0.10
@@ -60,8 +60,10 @@ tests:
         - tests/**
     # With the extras, as upstream tests: without yamlloader, pantable warns.
     requirements:
+      # Pin the engine separately for each test environment.
       run:
         - python ${{ python_min }}.*
+        - pandoc
         - coloredlogs
         - tabulate
         - yamlloader
@@ -70,6 +72,12 @@ tests:
       - echo '# testing' | pandoc -F pantable
       - echo '# testing' | pandoc -F pantable2csv
       - echo '# testing' | pandoc -F pantable2csvx
+      # A pass-through document must keep the engine's API and metadata order.
+      - >-
+        printf '%s\n' --- 'z: last' 'a: first' 'nested:' '  y: second' '  b: third' --- hi > order.md
+      - pandoc order.md -t json > expected.json
+      - pandoc order.md -F pantable -t json > actual.json
+      - cmp expected.json actual.json
       - python -m pytest -v
 
 about:

@@ -111,8 +111,7 @@ jobs:
             echo "::error::No recipe for $pkg (from tag $TAG)"
             exit 1
           fi
-          pixi run rattler-build build --recipe "recipes/$pkg" --variant-config variants.yaml \
-            -c "https://prefix.dev/$RELEASE_CHANNEL" -c conda-forge --output-dir output
+          pixi run python scripts/build.py "$RELEASE_CHANNEL" --package "$pkg"
           want=output/noarch/$pkg-$ver-pandoc_forge_$build.conda
           if [[ ! -f $want ]]; then
             echo "::error::Tag $TAG wants $want, but the recipe built:"
