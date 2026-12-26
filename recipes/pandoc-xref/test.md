@@ -16,3 +16,7 @@ True.
 :::
 
 See @fig:two, [@eq:a], @thm:t and [-@sec:first]; @nowhere.
+
+# Plain {#plain .unnumbered}
+
+@Fig:two is in @plain.
