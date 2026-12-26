@@ -1,0 +1,92 @@
+# Written by hand: a port of pandoc-ext/list-table to Rust, built here as
+# WebAssembly, for hosts that run filters in a sandbox. The original, a Lua
+# filter and Quarto extension, is what to use with pandoc itself.
+context:
+  version: "0.1.0"
+  build_number: 0
+  # conda-forge has Rust, without this target's standard library: Rust's own
+  # archive of it, which must be of the same version.
+  rust: "1.100.1"
+  commit: 377ff8425607c1ccccf8dc4bb648641e50a36de6
+  panir: bc3c8bfa9e43809e33b6cde6dbc8aa209dfb44cb
+
+package:
+  name: list-table
+  version: ${{ version }}
+
+source:
+  - url: https://github.com/ickc/panir-filters/archive/${{ commit }}.tar.gz
+    sha256: e4d62da7536f673deb68b9cb248ba5b946a20415382cdb926dc833db4091da03
+    target_directory: panir-filters
+  # (beside it, where its workspace looks for it)
+  - url: https://github.com/ickc/panir/archive/${{ panir }}.tar.gz
+    sha256: 9fe5643d16a054cdc483dba47529b1af56be0187a798d03a4560fe7709d6940a
+    target_directory: panir
+  - url: https://static.rust-lang.org/dist/rust-std-${{ rust }}-wasm32-wasip1.tar.xz
+    sha256: e5510b89296c6a546228f5b7355226774cb25591109682249b649215e844760f
+    target_directory: rust-std
+
+build:
+  number: ${{ build_number }}
+  string: pandoc_forge_${{ build_number }}
+  noarch: generic
+  script:
+    env:
+      CARGO_PROFILE_RELEASE_STRIP: "true"
+    content:
+      - cp -R rust-std/rust-std-wasm32-wasip1/lib/rustlib/wasm32-wasip1 $BUILD_PREFIX/lib/rustlib/
+      - cd panir-filters
+      - cargo build --release --locked --target wasm32-wasip1 -p list-table
+      - mkdir -p $PREFIX/share/pandoc/filters
+      - cp target/wasm32-wasip1/release/list-table.wasm $PREFIX/share/pandoc/filters/
+      # (what is compiled in: panir, and small crates)
+      - cd list-table/rust
+      - cargo-bundle-licenses --format yaml --output $SRC_DIR/THIRDPARTY.yml
+
+requirements:
+  build:
+    - rust ==${{ rust }}
+    - cargo-bundle-licenses
+  run:
+    # No engine: a host runs it, on documents of either API series.
+    - pandoc-api ${{ pandoc_api }}
+
+tests:
+  - package_contents:
+      files:
+        - share/pandoc/filters/list-table.wasm
+  # its own cases, against the original run by pandoc
+  - files:
+      source:
+        - panir-filters/list-table/cases/
+        - panir-filters/list-table/upstream/
+    requirements:
+      run:
+        - pandoc
+        - wasmer
+    script:
+      - cd panir-filters/list-table
+      - |
+        for case in sample edges; do
+            pandoc -t json cases/$case.md -o in.json
+            wasmer run $PREFIX/share/pandoc/filters/list-table.wasm -- html <in.json >out.json
+            pandoc -f json -t native -s out.json -o port.txt
+            pandoc -L upstream/list-table.lua -t native -s cases/$case.md -o original.txt
+            diff original.txt port.txt
+            grep -q Table port.txt
+        done
+
+about:
+  homepage: https://github.com/pandoc-ext/list-table
+  repository: https://github.com/ickc/panir-filters
+  license: MIT AND BSD-3-Clause
+  license_file:
+    - panir-filters/list-table/LICENSE
+    - panir/LICENSE
+    - THIRDPARTY.yml
+  summary: Tables written as lists of lists, as reStructuredText's list-table
+  description: |
+    A div of class `list-table` that holds a list of lists becomes a table,
+    with rich cells, spans, alignments and widths. A port of
+    pandoc-ext/list-table to WebAssembly, for editors and other hosts that
+    run filters in a sandbox; with pandoc itself, use the original.
