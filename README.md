@@ -4,6 +4,7 @@ pandoc filters for the [pandoc-forge](https://github.com/pandoc-forge) conda cha
 
 | Package | Upstream |
 |---|---|
+| `list-table` | [pandoc-ext/list-table](https://github.com/pandoc-ext/list-table), as WebAssembly: the port in [ickc/panir-filters](https://github.com/ickc/panir-filters) |
 | `pandoc-amsthm` | [ickc/pandoc-amsthm](https://github.com/ickc/pandoc-amsthm) |
 | `panflute` | [sergiocorreia/panflute](https://github.com/sergiocorreia/panflute) |
 | `pandoc-xref` | [ickc/pandoc-xref](https://github.com/ickc/pandoc-xref) |
@@ -41,6 +42,8 @@ pandoc -F pantable ...
 
 pandoc-xref, compiled, is there for each platform, Windows too. Its package also has the filter as WebAssembly in `share/pandoc/filters/`, for hosts that run filters in a sandbox, and beside it `pandoc-xref.preview/`, what an editor's live preview needs.
 
+list-table is WebAssembly alone, for the same hosts. pandoc does not run it: with pandoc itself, use the original, a Lua filter.
+
 Its other dependencies (Python, numpy, pyyaml, ...) come from conda-forge.
 
 ## Dependencies
@@ -57,6 +60,7 @@ For a new API, test each filter on the new engine and the older supported engine
 |---|---|---|
 | Lua filter | pandoc-amsthm | At most a minimum pandoc version, as run constraints on `pandoc` and `pandoc-wasm`, when the filter uses a Lua API function added in that pandoc (upstream's `pandoc-required`; best checked in the filter with `PANDOC_VERSION:must_be_at_least`). A run constraint checks whichever engine is installed, and installs none. |
 | JSON filter | pantable | `pandoc`, unversioned. pandoc runs it as a subprocess, which pandoc.wasm can't do. |
+| WebAssembly filter | list-table | None: `pandoc-api` alone. A host runs it, with its own pandoc or none. |
 | Filter library | panflute | None: `pandoc-api` alone. It reads and writes the AST without pandoc, and a filter built on it brings the engine. |
 
 No recipe here has an upper bound or an exact version on an engine: an exact pin is only for code linking the pandoc library, like pandoc-crossref in pandoc-feedstock. A minimum that only upstream's tests need (reference outputs from a newer pandoc) goes in the test's requirements, never the package's. `pixi run lint` checks these rules, and CI runs it.
@@ -92,6 +96,10 @@ Python packages aren't generated: write `recipes/<package>/recipe.yaml` by hand,
 Write `recipes/<package>/recipe.yaml` by hand, starting from [`recipes/pandoc-xref/recipe.yaml`](recipes/pandoc-xref/recipe.yaml), which repackages upstream's release archives. A recipe that isn't `noarch` is built for every platform in [scripts/build.py](scripts/build.py), all on Linux, so its script may only copy files. Only the Linux x86-64 package is tested here: upstream tests its binaries on their own platforms.
 
 For a new release, update the version and every `sha256`, from the release's `SHA256SUMS`.
+
+## Adding a WebAssembly filter
+
+One in Rust is built here from its sources, once for every platform (`noarch: generic`): start from [`recipes/list-table/recipe.yaml`](recipes/list-table/recipe.yaml). conda-forge's Rust has no standard library for `wasm32-wasip1`, so the recipe takes Rust's own archive of it, of the same version. Its test runs the filter in wasmer between two pandocs, and compares it with the original where there is one.
 
 ## Publishing
 
