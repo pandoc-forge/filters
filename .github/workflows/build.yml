@@ -21,7 +21,8 @@ env:
   RELEASE_CHANNEL: ${{ vars.PREFIX_RELEASE_CHANNEL || 'pandoc-forge' }}
 
 jobs:
-  # Filters are noarch, so one Linux job builds them all. Each test runs
+  # Filters are noarch or repackage upstream's binaries, so one Linux job
+  # builds them all, for every platform. Each test runs
   # upstream's own suite against pandoc-forge's pandoc from the dev channel.
   build:
     if: github.ref_type != 'tag'
@@ -44,8 +45,10 @@ jobs:
 
       - uses: actions/upload-artifact@v7.0.1
         with:
-          name: conda-noarch
-          path: output/noarch/*.conda
+          name: conda-packages
+          path: |
+            output/*/*.conda
+            !output/broken/**
           if-no-files-found: ignore
 
   # Separate from the build, so that upstream test code never runs with a
@@ -62,7 +65,7 @@ jobs:
 
       - uses: actions/download-artifact@v8.0.1
         with:
-          name: conda-noarch
+          name: conda-packages
           path: packages
         continue-on-error: true # nothing new was built
 
@@ -112,17 +115,19 @@ jobs:
             exit 1
           fi
           pixi run python scripts/build.py "$RELEASE_CHANNEL" --package "$pkg"
-          want=output/noarch/$pkg-$ver-pandoc_forge_$build.conda
-          if [[ ! -f $want ]]; then
+          want=$pkg-$ver-pandoc_forge_$build.conda
+          if ! compgen -G "output/*/$want"; then
             echo "::error::Tag $TAG wants $want, but the recipe built:"
-            ls output/noarch
+            ls output/*/*.conda
             exit 1
           fi
 
       - uses: actions/upload-artifact@v7.0.1
         with:
           name: conda-release
-          path: output/noarch/*.conda
+          path: |
+            output/*/*.conda
+            !output/broken/**
 
   # prefix.dev only trusts this job's token for the release channel because
   # it runs in the `release` environment, which only admits release tags.

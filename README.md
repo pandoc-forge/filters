@@ -6,6 +6,7 @@ pandoc filters for the [pandoc-forge](https://github.com/pandoc-forge) conda cha
 |---|---|
 | `pandoc-amsthm` | [ickc/pandoc-amsthm](https://github.com/ickc/pandoc-amsthm) |
 | `panflute` | [sergiocorreia/panflute](https://github.com/sergiocorreia/panflute) |
+| `pandoc-xref` | [ickc/pandoc-xref](https://github.com/ickc/pandoc-xref) |
 | `pantable` | [ickc/pantable](https://github.com/ickc/pantable) |
 
 ## Install
@@ -37,6 +38,8 @@ A JSON filter such as pantable installs pandoc, and is used as on conda-forge:
 pixi add pantable
 pandoc -F pantable ...
 ```
+
+pandoc-xref, compiled, is there for each platform, Windows too. Its package also has the filter as WebAssembly in `share/pandoc/filters/`, for hosts that run filters in a sandbox, and beside it `pandoc-xref.preview/`, what an editor's live preview needs.
 
 Its other dependencies (Python, numpy, pyyaml, ...) come from conda-forge.
 
@@ -83,6 +86,12 @@ For a new upstream tag, update `tag` and reset `build` to 0. For a packaging fix
 ## Adding a Python filter
 
 Python packages aren't generated: write `recipes/<package>/recipe.yaml` by hand, starting from [`recipes/pantable/recipe.yaml`](recipes/pantable/recipe.yaml). `pixi run check` ignores recipes not listed in `filters.yaml`. Keep to the dependencies above, use the build string `pandoc_forge_${{ build_number }}`, and run upstream's own test suite against the installed package, with `src/` left out of the test files. Prefer the tag archive to the sdist when the sdist leaves out test fixtures.
+
+## Adding a compiled filter
+
+Write `recipes/<package>/recipe.yaml` by hand, starting from [`recipes/pandoc-xref/recipe.yaml`](recipes/pandoc-xref/recipe.yaml), which repackages upstream's release archives. A recipe that isn't `noarch` is built for every platform in [scripts/build.py](scripts/build.py), all on Linux, so its script may only copy files. Only the Linux x86-64 package is tested here: upstream tests its binaries on their own platforms.
+
+For a new release, update the version and every `sha256`, from the release's `SHA256SUMS`.
 
 ## Publishing
 
