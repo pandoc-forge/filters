@@ -1,7 +1,7 @@
 # Written by hand: upstream's release archives, repackaged. The programs are
 # static (Linux) or need the system alone, and the wasm is the same everywhere.
 context:
-  version: "0.1.1"
+  version: "0.2.0"
   build_number: 0
   release: https://github.com/ickc/pandoc-xref/releases/download/v${{ version }}/pandoc-xref-${{ version }}
 
@@ -13,26 +13,26 @@ source:
   - if: linux and x86_64
     then:
       url: ${{ release }}-linux-64.tar.gz
-      sha256: "2b4ed9e64b772bdfd6180155f4af0d2c574b80067787ed6ea0f9db1a4d37f706"
+      sha256: "24c90ecb4dd1abcd5d9625b4ceb8d4883786327dfb4ef51a9bed0124a521a7f9"
   - if: linux and aarch64
     then:
       url: ${{ release }}-linux-aarch64.tar.gz
-      sha256: "2e50e914c6288c7235bd9de862fe1d406bc97f73e8b3a823604fa3857d532a09"
+      sha256: "420ce1057322164092aedc7e463637d1931d4bef0e38145792b894c48c522baf"
   - if: osx and x86_64
     then:
       url: ${{ release }}-osx-64.tar.gz
-      sha256: "3bd37bc7d36bec78ed10c02c1251d69fdef195a34dd008decc7974cade2c423b"
+      sha256: "f6972b59f0d7ae75c772c20b7a0ee7bf7a34f4f6f7dcc0bbe70f0302b25ed4be"
   - if: osx and arm64
     then:
       url: ${{ release }}-osx-arm64.tar.gz
-      sha256: "665a4745affe92672928b1fe66feb6fadd55d0f0e49e9dee3cc8772eccde3eb4"
+      sha256: "b4db6fc3929a73604ef28d71f840c0e48f84cc039a81a0b8f901d6c6810c9080"
   - if: win and x86_64
     then:
       url: ${{ release }}-win-64.tar.gz
-      sha256: "f901634bdcebd6bcc613e7a33c1c58c81f0993a9679b2b897cb18c55675a67a3"
+      sha256: "d7c85a3c96af17f3350af58b6bf1af256255318eb7d8cb8a5bffed1cfb1eab82"
   # the filter as wasm, and the script and style of a live preview
   - url: ${{ release }}-noarch.tar.gz
-    sha256: "d05e353ffeb183632a3e8bf0a919be94fa59aabe5dd7f1a8102a4bad4b2996cd"
+    sha256: "60bd870dd150d578a7df9f3b39cb105ae378f49bc667bff80cb9c8729dd3a56b"
     target_directory: noarch
 
 build:
@@ -74,6 +74,7 @@ tests:
       - pandoc -F pandoc-xref -t plain --wrap=none -o out.txt test.md
       # (after a name, a space that does not break)
       - "grep '^See Figure.*2, (Equation.*(1)), Theorem.*1 and 1; @nowhere.$' out.txt"
+      - "grep '^Figure.*2 is in Plain.$' out.txt"
 
 about:
   homepage: https://github.com/ickc/pandoc-xref
