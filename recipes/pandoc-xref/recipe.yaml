@@ -1,0 +1,85 @@
+# Written by hand: upstream's release archives, repackaged. The programs are
+# static (Linux) or need the system alone, and the wasm is the same everywhere.
+context:
+  version: "0.1.0"
+  build_number: 0
+  release: https://github.com/ickc/pandoc-xref/releases/download/v${{ version }}/pandoc-xref-${{ version }}
+
+package:
+  name: pandoc-xref
+  version: ${{ version }}
+
+source:
+  - if: linux and x86_64
+    then:
+      url: ${{ release }}-linux-64.tar.gz
+      sha256: "f5b0caf8902e64a4da50dea93adf74ac414fca375b0eefedb1bc8af32dda357b"
+  - if: linux and aarch64
+    then:
+      url: ${{ release }}-linux-aarch64.tar.gz
+      sha256: "bc40803867f366704607a7a2c73ea69d742339d053665e46ca786ae765d11188"
+  - if: osx and x86_64
+    then:
+      url: ${{ release }}-osx-64.tar.gz
+      sha256: "4f9a6205c4509b5abd5c81ed6052c498a25b722949dc224df66137c84fb9b253"
+  - if: osx and arm64
+    then:
+      url: ${{ release }}-osx-arm64.tar.gz
+      sha256: "a9b2e1de6bf2aceab69ff506ab643f53dd269c672e49eca6a5ea96affa040718"
+  - if: win and x86_64
+    then:
+      url: ${{ release }}-win-64.tar.gz
+      sha256: "91e0e84077071c17853ef2817383ce08792c577534720f9919bba921e97c4f24"
+  # the filter as wasm, and the script and style of a live preview
+  - url: ${{ release }}-noarch.tar.gz
+    sha256: "98c901971bf13b8a27b69ba32a6b292a6aaf8f0afca19c8cfe4561bf5dcbcf18"
+    target_directory: noarch
+
+build:
+  number: ${{ build_number }}
+  string: pandoc_forge_${{ build_number }}
+  dynamic_linking:
+    binary_relocation: false
+  # (built on Linux for every platform: BUILD_PREFIX's shell is bash)
+  script:
+    - if: win
+      then:
+        - mkdir -p $PREFIX/Library/bin $PREFIX/share
+        - cp pandoc-xref.exe pandoc-xref-port.exe $PREFIX/Library/bin/
+      else:
+        - mkdir -p $PREFIX/bin $PREFIX/share
+        - install -m 755 pandoc-xref pandoc-xref-port $PREFIX/bin/
+    - cp -R noarch/share/pandoc $PREFIX/share/
+
+requirements:
+  run:
+    # A JSON filter: pandoc runs it. It reads and writes both API series as it
+    # is given them.
+    - pandoc
+    - pandoc-api ${{ pandoc_api }}
+
+tests:
+  - package_contents:
+      files:
+        - share/pandoc/filters/pandoc-xref.wasm
+        - share/pandoc/filters/pandoc-xref.preview/xref.js
+        - share/pandoc/filters/pandoc-xref.preview/xref.css
+  - files:
+      recipe:
+        - test.md
+    requirements:
+      run:
+        - pandoc
+    script:
+      - pandoc -F pandoc-xref -t plain --wrap=none -o out.txt test.md
+      # (after a name, a space that does not break)
+      - "grep '^See Figure.*2, (Equation.*(1)), Theorem.*1 and 1; @nowhere.$' out.txt"
+
+about:
+  homepage: https://github.com/ickc/pandoc-xref
+  repository: https://github.com/ickc/pandoc-xref
+  license: BSD-3-Clause
+  license_file:
+    - LICENSE
+    - RUST-NOTICES.txt
+  summary: Numbered figures, tables, equations, listings, sections and theorems, and references to them, the same in every pandoc format
