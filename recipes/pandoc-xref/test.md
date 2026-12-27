@@ -20,3 +20,5 @@ See @fig:two, [@eq:a], @thm:t and [-@sec:first]; @nowhere.
 # Plain {#plain .unnumbered}
 
 @Fig:two is in @plain.
+
+In a formula: $c = \eqref{eq:a}$.

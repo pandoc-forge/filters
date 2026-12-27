@@ -1,7 +1,7 @@
 # Written by hand: upstream's release archives, repackaged. The programs are
 # static (Linux) or need the system alone, and the wasm is the same everywhere.
 context:
-  version: "0.2.0"
+  version: "0.3.0"
   build_number: 0
   release: https://github.com/ickc/pandoc-xref/releases/download/v${{ version }}/pandoc-xref-${{ version }}
 
@@ -13,26 +13,26 @@ source:
   - if: linux and x86_64
     then:
       url: ${{ release }}-linux-64.tar.gz
-      sha256: "24c90ecb4dd1abcd5d9625b4ceb8d4883786327dfb4ef51a9bed0124a521a7f9"
+      sha256: "5b19bb2c8c4d8ddea1780777af7f98d8c2c61796d0a7f8da17208951147da511"
   - if: linux and aarch64
     then:
       url: ${{ release }}-linux-aarch64.tar.gz
-      sha256: "420ce1057322164092aedc7e463637d1931d4bef0e38145792b894c48c522baf"
+      sha256: "47dc914965911a9639211b75647105bae31cb7664d299ece69cf0aa191395f15"
   - if: osx and x86_64
     then:
       url: ${{ release }}-osx-64.tar.gz
-      sha256: "f6972b59f0d7ae75c772c20b7a0ee7bf7a34f4f6f7dcc0bbe70f0302b25ed4be"
+      sha256: "2a1d4b57d7568dcfefbc756a6e4116dfb020ce27930326ec7ca637e90d748aa3"
   - if: osx and arm64
     then:
       url: ${{ release }}-osx-arm64.tar.gz
-      sha256: "b4db6fc3929a73604ef28d71f840c0e48f84cc039a81a0b8f901d6c6810c9080"
+      sha256: "5ea2b1f57447c07e11db316a81bf764dc52d4d90c377df74c47d57ee77964d34"
   - if: win and x86_64
     then:
       url: ${{ release }}-win-64.tar.gz
-      sha256: "d7c85a3c96af17f3350af58b6bf1af256255318eb7d8cb8a5bffed1cfb1eab82"
-  # the filter as wasm, and the script and style of a live preview
+      sha256: "14987f55e7a5b695344aabd63e6ef5553cb8f85ec2583beb2d342b9057955948"
+  # the filter as wasm
   - url: ${{ release }}-noarch.tar.gz
-    sha256: "60bd870dd150d578a7df9f3b39cb105ae378f49bc667bff80cb9c8729dd3a56b"
+    sha256: "071364e63c17c23e93b241a8862cfe033cca6417cd1de1732bf5a2befa7a2ec3"
     target_directory: noarch
 
 build:
@@ -62,8 +62,6 @@ tests:
   - package_contents:
       files:
         - share/pandoc/filters/pandoc-xref.wasm
-        - share/pandoc/filters/pandoc-xref.preview/xref.js
-        - share/pandoc/filters/pandoc-xref.preview/xref.css
   - files:
       recipe:
         - test.md
@@ -75,6 +73,7 @@ tests:
       # (after a name, a space that does not break)
       - "grep '^See Figure.*2, (Equation.*(1)), Theorem.*1 and 1; @nowhere.$' out.txt"
       - "grep '^Figure.*2 is in Plain.$' out.txt"
+      - "grep '^In a formula: c.*(1).$' out.txt"
 
 about:
   homepage: https://github.com/ickc/pandoc-xref

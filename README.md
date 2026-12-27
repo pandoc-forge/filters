@@ -40,7 +40,7 @@ pixi add pantable
 pandoc -F pantable ...
 ```
 
-pandoc-xref, compiled, is there for each platform, Windows too. Its package also has the filter as WebAssembly in `share/pandoc/filters/`, for hosts that run filters in a sandbox, and beside it `pandoc-xref.preview/`, what an editor's live preview needs.
+pandoc-xref, compiled, is there for each platform, Windows too. Its package also has the filter as WebAssembly in `share/pandoc/filters/`, for hosts that run filters in a sandbox.
 
 list-table is WebAssembly alone, for the same hosts. pandoc does not run it: with pandoc itself, use the original, a Lua filter.
 
