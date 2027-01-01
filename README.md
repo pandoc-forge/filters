@@ -5,6 +5,7 @@ pandoc filters, and the packages of the projects around them, for the [pandoc-fo
 | Package | Upstream |
 |---|---|
 | `libpandoc` | [ickc/libpandoc](https://github.com/ickc/libpandoc): pandoc as a C library |
+| `libpandoc-wasm` | [ickc/libpandoc](https://github.com/ickc/libpandoc): the same, as WebAssembly, in `share/libpandoc/` |
 | `list-table` | [pandoc-ext/list-table](https://github.com/pandoc-ext/list-table), as WebAssembly: the port in [ickc/panir-filters](https://github.com/ickc/panir-filters) |
 | `pandoc-amsthm` | [ickc/pandoc-amsthm](https://github.com/ickc/pandoc-amsthm) |
 | `panflute` | [sergiocorreia/panflute](https://github.com/sergiocorreia/panflute) |
@@ -49,7 +50,7 @@ Its other dependencies (Python, numpy, pyyaml, ...) come from conda-forge.
 
 ## Dependencies
 
-These are the filters' rules. `libpandoc` holds a pandoc of its own, so it pins the `pandoc-api` of that one and runs no matrix.
+These are the filters' rules. `libpandoc` and `libpandoc-wasm` hold a pandoc of their own, so they pin the `pandoc-api` of that one and run no matrix.
 
 **Version constraints describe interfaces, not quality.** A package constrains pandoc only for something it can't work without. A bug in some pandoc release is never a reason to refuse that pandoc: users should upgrade, but whatever pandoc they have, an environment that installs works at the API level. Its output is pandoc's responsibility. Note such bugs in a recipe comment or upstream's README instead.
 

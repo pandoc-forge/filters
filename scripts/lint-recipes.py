@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ENGINES = {"pandoc", "pandoc-wasm"}
 PANDOC_API = "pandoc-api ${{ pandoc_api }}"
 # packages that hold pandoc itself, and programs linked to one of them
-HOLDS_PANDOC = {"libpandoc"}
+HOLDS_PANDOC = {"libpandoc", "libpandoc-wasm"}
 LINKS_PANDOC = set()
 
 
