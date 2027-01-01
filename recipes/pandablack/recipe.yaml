@@ -2,11 +2,11 @@
 context:
   # Not released yet: a pre-release of the version in its source, from a commit,
   # which leaves the plain number free for the release.
-  version: "0.1.0a1"
+  version: "0.1.0a2"
   build_number: 0
-  commit: 65046873429d1a6fc7a52e27924c82cae5949d78
+  commit: 89c29936afa29a20107b66f33aa92354facadddf
   # the commit in its .github/pandadown-rev
-  pandadown: 65a0cac0ce367fe57410ee47c209fa526f721af6
+  pandadown: b98bf94409d751e51fefb087416b616f11541787
 
 package:
   name: pandablack
@@ -14,11 +14,11 @@ package:
 
 source:
   - url: https://github.com/ickc/pandablack/archive/${{ commit }}.tar.gz
-    sha256: 57d423528967631d6bbc83cad6ce2707d01ab35e8b416702c4682fd7d6ea1ae3
+    sha256: 334aa9c1a4eeae5a149552aba387e48cc041bd490eb369e831264aa120ee1d37
     target_directory: pandablack
   # (beside it, where its workspace looks for it)
   - url: https://github.com/ickc/pandadown/archive/${{ pandadown }}.tar.gz
-    sha256: 231bc7b7ec03eb7fc9f752763f5f66e14b0458b28a1276b216bb799de9d27123
+    sha256: 9dd43a9ef7ea0bab30a876998d301a0983ba922de75a1cf24f57580cf952765a
     target_directory: pandadown
 
 build:
