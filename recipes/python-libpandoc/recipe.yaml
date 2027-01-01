@@ -28,6 +28,10 @@ build:
   # abi3: one build a platform serves every Python from 3.11
   python:
     version_independent: true
+    # (made at the installation: the launcher pip makes on Windows names the
+    # Python of the build)
+    entry_points:
+      - pandocpy = libpandoc.cli:run_main
   # rattler-build takes an abi3 package's files to be one folder higher than
   # they are installed, and would make an RPATH that misses $PREFIX/lib (the
   # library then found only through Python's own RPATH): set here instead, from
