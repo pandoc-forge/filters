@@ -1,0 +1,67 @@
+# Written by hand: Python packages aren't generated from filters.yaml.
+context:
+  # A pre-release, from a commit: panir has no release yet, and the plain
+  # 0.2.0 stays free for it. (Its Python metadata says 0.2.0, as its source
+  # does.)
+  version: "0.2.0a1"
+  build_number: 0
+  commit: 9b9fe183ceff2fe107572445d7ad335604d737db
+
+package:
+  name: panir
+  version: ${{ version }}
+
+source:
+  url: https://github.com/ickc/panir/archive/${{ commit }}.tar.gz
+  sha256: 2a1f9358338a02e023949e6c8ef378f035416ad3a9584e3946faaa7da3eb25ff
+
+build:
+  number: ${{ build_number }}
+  noarch: python
+  string: pandoc_forge_${{ build_number }}
+  script: ${{ PYTHON }} -m pip install ./python -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - pip
+    - setuptools >=77
+  run:
+    - python >=${{ python_min }}
+    # A library: it reads and writes the AST without pandoc.
+    - pandoc-api ${{ pandoc_api }}
+
+tests:
+  - python:
+      imports:
+        - panir
+      pip_check: true
+      python_version: ${{ python_min }}.*
+  # Upstream's own suite, against the installed package: python/src/ is left
+  # out. (Its type checks skip without pyright.)
+  - files:
+      source:
+        - corpus/**
+        - python/README.md
+        - python/tests/**
+    requirements:
+      run:
+        - python ${{ python_min }}.*
+        - pandoc
+        - pytest
+    script:
+      # (panir's stringify is pandoc 3.15's, where a map in metadata keeps its
+      # order: the tests comparing the two are left out on older pandoc)
+      - |
+        older=
+        if pandoc --version | grep -qE '^pandoc 3\.1[0-4]'; then
+            older=--deselect=python/tests/test_util.py::test_stringify_as_pandoc
+        fi
+        python -m pytest -v python/tests $older
+
+about:
+  homepage: https://github.com/ickc/panir
+  repository: https://github.com/ickc/panir
+  license: BSD-3-Clause
+  license_file: LICENSE
+  summary: pandoc's document AST, generated from pandoc-types, with checks and filters

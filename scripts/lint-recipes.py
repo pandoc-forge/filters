@@ -12,7 +12,14 @@ pandoc release. So, for each recipe in recipes/:
 - no upper bound or exact version on an engine. Exact pins belong to packages
   that link the pandoc library (pandoc-crossref, in pandoc-feedstock).
 
-NO_AST and NARROWER name the exceptions to the first rule.
+Packages that are not filters are named here:
+
+- one that holds pandoc itself pins the API of the pandoc inside,
+  `pandoc-api ${{ api_version }}.*`;
+- a program that has pandoc from one of those leaves pandoc-api to it;
+- a program that has nothing to do with the AST asks for none.
+
+None of these runs the compatibility matrix.
 
 Test requirements are exempt. Usage: python scripts/lint-recipes.py
 """
@@ -26,19 +33,34 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 ENGINES = {"pandoc", "pandoc-wasm"}
 PANDOC_API = "pandoc-api ${{ pandoc_api }}"
-# Programs that neither read nor write pandoc's AST.
+# packages that hold pandoc itself, and programs linked to one of them
+HOLDS_PANDOC = {"libpandoc", "libpandoc-wasm"}
+LINKS_PANDOC = {"para"}
+# programs that neither read nor write pandoc's AST
 NO_AST = {"pandablack"}
-# Programs that only speak a part of pandoc_api: pandadown writes API 1.24.
+# programs that only speak a part of pandoc_api: pandadown writes API 1.24
 NARROWER = {"pandadown": "pandoc-api >=1.24,<1.25"}
 
 
-def lint(name, recipe):
-    api = NARROWER.get(name, PANDOC_API)
+def specs(entries):
+    """The requirements, those behind an `if:` too."""
+    for entry in entries if isinstance(entries, list) else [entries]:
+        if isinstance(entry, dict):
+            yield from specs(entry.get("then", []))
+            yield from specs(entry.get("else", []))
+        else:
+            yield entry
+
+
+def lint(package, recipe):
+    api = NARROWER.get(package, PANDOC_API)
+    if package in HOLDS_PANDOC:
+        api = "pandoc-api ${{ api_version }}.*"
     reqs = recipe.get("requirements", {})
-    run = reqs.get("run", [])
-    constraints = reqs.get("run_constraints", [])
+    run = list(specs(reqs.get("run", [])))
+    constraints = list(specs(reqs.get("run_constraints", [])))
     errors = []
-    if name not in NO_AST and api not in run:
+    if package not in LINKS_PANDOC | NO_AST and api not in run:
         errors.append(f"run requirements lack `{api}`")
     for spec in run:
         name, _, version = spec.partition(" ")
@@ -50,10 +72,12 @@ def lint(name, recipe):
         name, _, version = spec.partition(" ")
         if name in ENGINES and not re.fullmatch(r">=[0-9][0-9.]*", version):
             errors.append(f"run constraint `{spec}`: only a minimum version (`>=x`) is allowed on an engine")
+    if package in HOLDS_PANDOC | LINKS_PANDOC | NO_AST:
+        return errors
     # (`pandoc` alone is tested with every engine, `pandoc >=x` with what it admits)
-    if name not in NO_AST and not any(spec.split()[0] == "pandoc"
-                                      for test in recipe.get("tests", [])
-                                      for spec in test.get("requirements", {}).get("run", [])):
+    if not any(spec.split()[0] == "pandoc"
+               for test in recipe.get("tests", [])
+               for spec in test.get("requirements", {}).get("run", [])):
         errors.append("declare pandoc in test requirements to run the compatibility matrix")
     return errors
 

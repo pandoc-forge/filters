@@ -1,11 +1,16 @@
 # pandoc-forge filters
 
-pandoc filters, and programs that go with pandoc, for the [pandoc-forge](https://github.com/pandoc-forge) conda channel, one recipe per package. pandoc itself is built in [pandoc-feedstock](https://github.com/pandoc-forge/pandoc-feedstock).
+pandoc filters, and the packages of the projects around them, for the [pandoc-forge](https://github.com/pandoc-forge) conda channel, one recipe per package. pandoc itself is built in [pandoc-feedstock](https://github.com/pandoc-forge/pandoc-feedstock).
 
 | Package | Upstream |
 |---|---|
+| `libpandoc` | [ickc/libpandoc](https://github.com/ickc/libpandoc): pandoc as a C library |
+| `libpandoc-wasm` | [ickc/libpandoc](https://github.com/ickc/libpandoc): the same, as WebAssembly, in `share/libpandoc/` |
 | `list-table` | [pandoc-ext/list-table](https://github.com/pandoc-ext/list-table), as WebAssembly: the port in [ickc/panir-filters](https://github.com/ickc/panir-filters) |
+| `panclude` | [ickc/panclude](https://github.com/ickc/panclude): the `include` attribute, a Lua filter. A pre-release, from a commit |
 | `pandoc-amsthm` | [ickc/pandoc-amsthm](https://github.com/ickc/pandoc-amsthm) |
+| `panir` | [ickc/panir](https://github.com/ickc/panir): pandoc's AST as checked Python types. A pre-release, from a commit |
+| `para` | [ickc/parasite](https://github.com/ickc/parasite): the static site generator `para`, on the `libpandoc` package |
 | `panflute` | [sergiocorreia/panflute](https://github.com/sergiocorreia/panflute) |
 | `pandoc-xref` | [ickc/pandoc-xref](https://github.com/ickc/pandoc-xref) |
 | `pantable` | [ickc/pantable](https://github.com/ickc/pantable) |
@@ -49,6 +54,8 @@ list-table is WebAssembly alone, for the same hosts. pandoc does not run it: wit
 Its other dependencies (Python, numpy, pyyaml, ...) come from conda-forge.
 
 ## Dependencies
+
+These are the filters' rules. `libpandoc` and `libpandoc-wasm` hold a pandoc of their own, so they pin the `pandoc-api` of that one and run no matrix. `para` links `libpandoc`, and pins that package.
 
 **Version constraints describe interfaces, not quality.** A package constrains pandoc only for something it can't work without. A bug in some pandoc release is never a reason to refuse that pandoc: users should upgrade, but whatever pandoc they have, an environment that installs works at the API level. Its output is pandoc's responsibility. Note such bugs in a recipe comment or upstream's README instead.
 
@@ -118,7 +125,7 @@ One in Rust is built here from its sources, once for every platform (`noarch: ge
 
 ## Publishing
 
-Every push to `main` builds (compiled packages, on each platform) what isn't already in the dev channel (`pandoc-forge/dev`, or the repository variable `PREFIX_DEV_CHANNEL`) and uploads it with prefix.dev trusted publishing. Upstream test code runs in a job with no publishing token.
+Every push to `main` builds (compiled packages, on each platform) what isn't already in the dev channel (`pandoc-forge/dev`, or the repository variable `PREFIX_DEV_CHANNEL`) and uploads it with prefix.dev trusted publishing. Before that, what Linux repackaged for macOS, Windows and ARM is tested on a machine of each. Upstream test code runs in a job with no publishing token.
 
 Releases go to the release channel (`pandoc-forge`, or the repository variable `PREFIX_RELEASE_CHANNEL`) one package at a time, from a tag `<package>-v<version>`, or `<package>-v<version>-<build>` for a build number above 0:
 
@@ -126,4 +133,4 @@ Releases go to the release channel (`pandoc-forge`, or the repository variable `
 git tag pandoc-amsthm-v3.1.1 && git push origin pandoc-amsthm-v3.1.1
 ```
 
-Release a dependency before what needs it (panflute before pantable): the tag's package is built and tested against the release channel's pandoc and packages, and the build fails unless the recipe's version and build number match the tag. A compiled package is built on all five platforms, and nothing is uploaded unless each of them passes. The upload runs in the `release` GitHub environment, which only admits `*-v*` tags, and never overwrites a package.
+Release a dependency before what needs it (panflute before pantable; `libpandoc` and `libpandoc-wasm` before `para`): the tag's package is built and tested against the release channel's pandoc and packages, and the build fails unless the recipe's version and build number match the tag. A compiled package is built on all five platforms, and nothing is uploaded unless each of them passes. The upload runs in the `release` GitHub environment, which only admits `*-v*` tags, and never overwrites a package.

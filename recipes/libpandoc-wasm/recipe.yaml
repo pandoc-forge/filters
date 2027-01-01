@@ -1,0 +1,71 @@
+# Written by hand: upstream's release of libpandoc.wasm, as it is. Its path,
+# share/libpandoc/libpandoc.wasm, is where para and Panda look for it.
+context:
+  version: "0.1.1"
+  build_number: 0
+  # of the pandoc inside (libpandoc's pins.env at the release)
+  pandoc_version: "3.15"
+  api_version: "1.24"
+  # the release's commit, for its licence and its Node host, which tests
+  commit: 699383fd19f6856541cab65f71eef00b15274338
+  release: https://github.com/ickc/libpandoc/releases/download/v${{ version }}
+
+package:
+  name: libpandoc-wasm
+  version: ${{ version }}
+
+source:
+  - url: ${{ release }}/libpandoc.wasm
+    sha256: "4e3b999ff885c28006dd8f3bfc6ad7a05ecd90f634b6cbefd90b788c0d5f567a"
+  - url: ${{ release }}/libpandoc-pyodide.mjs
+    sha256: "b820d93c221071177fadc6933f0b3edb00a80fba55b3c0e1b6ed8b364030b9c0"
+  - url: ${{ release }}/libpandoc-wasm-THIRD-PARTY-NOTICES.txt
+    sha256: "c1d2ec37cb747e06a487b970cd7acf08cd46af5dc8cf032daf72d7fd42196447"
+  - url: https://github.com/ickc/libpandoc/archive/${{ commit }}.tar.gz
+    sha256: "6268b5715778a5c645ba5a12566c93096cd7eeab0780e78da5ace23fc47efe6e"
+    target_directory: upstream
+
+build:
+  number: ${{ build_number }}
+  # names the pandoc inside
+  string: pandoc${{ pandoc_version | replace(".", "_") }}_pandoc_forge_${{ build_number }}
+  noarch: generic
+  script:
+    - mkdir -p $PREFIX/share/libpandoc
+    - cp libpandoc.wasm libpandoc-pyodide.mjs $PREFIX/share/libpandoc/
+
+requirements:
+  run:
+    # the pandoc API (pandoc-types major.minor) of the AST the module speaks
+    - pandoc-api ${{ api_version }}.*
+
+tests:
+  - package_contents:
+      files:
+        - share/libpandoc/libpandoc.wasm
+        - share/libpandoc/libpandoc-pyodide.mjs
+  - files:
+      source:
+        - upstream/wasm/
+      recipe:
+        - test.mjs
+    requirements:
+      run:
+        # (older ones lack the exception handling the module is built with)
+        - nodejs >=24
+    script:
+      - node test.mjs
+
+about:
+  homepage: https://github.com/ickc/libpandoc
+  repository: https://github.com/ickc/libpandoc
+  license: GPL-2.0-or-later
+  license_file:
+    - upstream/COPYING.md
+    - libpandoc-wasm-THIRD-PARTY-NOTICES.txt
+  summary: pandoc as a WebAssembly module
+  description: |
+    libpandoc's C ABI around pandoc ${{ pandoc_version }}, as a WASI reactor
+    for JavaScript hosts and Pyodide. Install it for a host that runs pandoc
+    in a sandbox; the command line is pandoc-wasm's, and the native library
+    is libpandoc's.

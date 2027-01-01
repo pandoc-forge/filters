@@ -1,0 +1,119 @@
+# Written by hand: upstream's release archives, repackaged, without the
+# libpandoc they carry, which is the libpandoc package's, byte for byte.
+context:
+  version: "0.6.0"
+  build_number: 0
+  release: https://github.com/ickc/parasite/releases/download/v${{ version }}/para
+  # what upstream's release was built against (share/doc/para/BUILDINFO)
+  libpandoc: "0.1.1"
+  pandoc_build: pandoc3_15_pandoc_forge_*
+
+package:
+  name: para
+  version: ${{ version }}
+
+source:
+  - if: linux and x86_64
+    then:
+      url: ${{ release }}-linux-64.tar.gz
+      sha256: "c652a19a00f2d0893cadd1a4331a1379d21e4abfe6deab46132f40671749f48a"
+  - if: linux and aarch64
+    then:
+      url: ${{ release }}-linux-aarch64.tar.gz
+      sha256: "910831457549bbac143f207dfc8c047b6a2b872946a04c71fe92908e9a311b9f"
+  - if: osx and x86_64
+    then:
+      url: ${{ release }}-osx-64.tar.gz
+      sha256: "40b23c0fd05da027a0f8c26866707156157210feffff6790a3f2a66bbe14fc68"
+  - if: osx and arm64
+    then:
+      url: ${{ release }}-osx-arm64.tar.gz
+      sha256: "5c4e02509e2d305534451a2820e9c264593560ee21f25e0f4467133ef0adb6be"
+  - if: win and x86_64
+    then:
+      url: ${{ release }}-win-64.tar.gz
+      sha256: "ed727cc46413f114195234a6e7522736ad5c3b1476ea905555e79b13f885ce93"
+
+build:
+  number: ${{ build_number }}
+  string: pandoc_forge_${{ build_number }}
+  dynamic_linking:
+    # the program finds libpandoc through its RPATH, $ORIGIN/../lib
+    binary_relocation: false
+  # (built on Linux for every platform: BUILD_PREFIX's shell is bash)
+  script:
+    - if: win
+      then:
+        # beside pandoc.dll. para looks for its wasm in share/ next to the
+        # folder it is in, where the noarch libpandoc-wasm can't put it: this
+        # package carries its own copy there
+        - mkdir -p $PREFIX/Library/bin $PREFIX/Library/share/libpandoc $PREFIX/Library/share/doc/para
+        - cp bin/para.exe $PREFIX/Library/bin/
+        - cp share/libpandoc/libpandoc.wasm $PREFIX/Library/share/libpandoc/
+        - cp share/doc/para/README.md share/doc/para/BUILDINFO $PREFIX/Library/share/doc/para/
+      else:
+        - mkdir -p $PREFIX/bin $PREFIX/share/doc/para
+        - install -m 755 bin/para $PREFIX/bin/
+        - cp share/doc/para/README.md share/doc/para/BUILDINFO $PREFIX/share/doc/para/
+
+requirements:
+  run:
+    - libpandoc ==${{ libpandoc }} ${{ pandoc_build }}
+    # (the sandbox an untrusted site is built in)
+    - if: unix
+      then: libpandoc-wasm ==${{ libpandoc }} ${{ pandoc_build }}
+    - if: linux
+      then:
+        - __glibc >=2.28,<3.0.a0
+        - libgcc
+
+tests:
+  - package_contents:
+      files:
+        - if: unix
+          then: bin/para
+          else:
+            - Library/bin/para.exe
+            - Library/share/libpandoc/libpandoc.wasm
+  - files:
+      recipe:
+        - site/
+    script:
+      - if: unix
+        then:
+          - export HOME=$PWD/home
+          - para --version
+          # untrusted, as any site is at first: pandoc inside libpandoc.wasm
+          - para build site -o untrusted
+          - grep -q 'H<sub>2</sub>O, and this is 2<sup>nd</sup>' untrusted/index.html
+          - para check site -o untrusted
+          # trusted: pandoc in libpandoc itself
+          - para trust site
+          - para build site -o trusted
+          - grep -q 'H<sub>2</sub>O, and this is 2<sup>nd</sup>' trusted/index.html
+        else:
+          # (Windows finds the settings' folders under this, if they exist)
+          - set "USERPROFILE=%CD%\home"
+          - mkdir home\AppData\Roaming home\AppData\Local
+          - para --version
+          - para build site -o untrusted
+          - findstr /C:"H<sub>2</sub>O, and this is 2<sup>nd</sup>" untrusted\index.html
+          - para trust site
+          - para build site -o trusted
+          - findstr /C:"H<sub>2</sub>O, and this is 2<sup>nd</sup>" trusted\index.html
+
+about:
+  homepage: https://ickc.github.io/parasite
+  repository: https://github.com/ickc/parasite
+  # the source is GPL-2.0-or-later; the program links Apache-2.0 crates, so as
+  # a whole it is under version 3 or later (upstream's README, "Licence")
+  license: GPL-3.0-or-later
+  license_file:
+    - share/doc/para/LICENSE.md
+    - share/doc/para/THIRD-PARTY-NOTICES.txt
+    # (of the wasm the Windows package carries)
+    - if: win
+      then:
+        - share/doc/para/libpandoc-COPYING.md
+        - share/doc/para/libpandoc-wasm-THIRD-PARTY-NOTICES.txt
+  summary: A static site generator on pandoc
