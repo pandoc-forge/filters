@@ -16,6 +16,8 @@ pandoc filters, and the packages of the projects around them, for the [pandoc-fo
 | `pantable` | [ickc/pantable](https://github.com/ickc/pantable) |
 | `pandadown` | [ickc/pandadown](https://github.com/ickc/pandadown), compiled |
 | `pandablack` | [ickc/pandablack](https://github.com/ickc/pandablack), compiled |
+| `pandocrs` | [ickc/libpandoc-rs](https://github.com/ickc/libpandoc-rs): the programs `pandocrs` and `wasm-filter`, compiled, on the `libpandoc` package. A pre-release, from a commit |
+| `python-libpandoc` | [ickc/libpandoc-python](https://github.com/ickc/libpandoc-python): the Python package `libpandoc`, compiled, on the `libpandoc` package. A pre-release, from a commit |
 
 ## Install
 
@@ -55,7 +57,7 @@ Its other dependencies (Python, numpy, pyyaml, ...) come from conda-forge.
 
 ## Dependencies
 
-These are the filters' rules. `libpandoc` and `libpandoc-wasm` hold a pandoc of their own, so they pin the `pandoc-api` of that one and run no matrix. `para` links `libpandoc`, and pins that package.
+These are the filters' rules. `libpandoc` and `libpandoc-wasm` hold a pandoc of their own, so they pin the `pandoc-api` of that one and run no matrix. `para`, `pandocrs` and `python-libpandoc` link `libpandoc`, and pin that package. For conversions in a directory sandbox, `pandocrs` needs `libpandoc-wasm` too, and `LIBPANDOC_WASM=$CONDA_PREFIX/share/libpandoc/libpandoc.wasm`.
 
 **Version constraints describe interfaces, not quality.** A package constrains pandoc only for something it can't work without. A bug in some pandoc release is never a reason to refuse that pandoc: users should upgrade, but whatever pandoc they have, an environment that installs works at the API level. Its output is pandoc's responsibility. Note such bugs in a recipe comment or upstream's README instead.
 
@@ -133,4 +135,4 @@ Releases go to the release channel (`pandoc-forge`, or the repository variable `
 git tag pandoc-amsthm-v3.1.1 && git push origin pandoc-amsthm-v3.1.1
 ```
 
-Release a dependency before what needs it (panflute before pantable; `libpandoc` and `libpandoc-wasm` before `para`): the tag's package is built and tested against the release channel's pandoc and packages, and the build fails unless the recipe's version and build number match the tag. A compiled package is built on all five platforms, and nothing is uploaded unless each of them passes. The upload runs in the `release` GitHub environment, which only admits `*-v*` tags, and never overwrites a package.
+Release a dependency before what needs it (panflute before pantable; `libpandoc` and `libpandoc-wasm` before `para`; `libpandoc` before `pandocrs`; `libpandoc` and `panir` before `python-libpandoc`): the tag's package is built and tested against the release channel's pandoc and packages, and the build fails unless the recipe's version and build number match the tag. A compiled package is built on all five platforms, and nothing is uploaded unless each of them passes. The upload runs in the `release` GitHub environment, which only admits `*-v*` tags, and never overwrites a package.

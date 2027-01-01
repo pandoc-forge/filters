@@ -1,0 +1,72 @@
+# Written by hand: the programs pandocrs and wasm-filter, compiled from source
+# on each platform against the libpandoc package.
+context:
+  # Not released yet: a pre-release of the version in its source, from a commit,
+  # which leaves the plain number free for the release.
+  version: "0.1.0a1"
+  build_number: 0
+  commit: fa7b5f0d22ebbb82235e0e05b9abb9ab2f2e5504
+  # the pandadown compiled in (Cargo.lock)
+  pandadown: 9a510844e511952f61dc12c1175c50e5e3491f07
+
+package:
+  name: pandocrs
+  version: ${{ version }}
+
+source:
+  - url: https://github.com/ickc/libpandoc-rs/archive/${{ commit }}.tar.gz
+    sha256: 729a5b7ae89b6e59822453edbdb5e03b4275728d34047c5b93f3e5d298994b67
+  # the notices of the code pandadown came from, which the crates' don't hold
+  - url: https://raw.githubusercontent.com/ickc/pandadown/${{ pandadown }}/THIRD-PARTY-NOTICES.md
+    sha256: d0f6a14c4566c2f74190345532fa5a3c2b3d5b4629f9da31e1bd86e7bd9d59bf
+    file_name: pandadown-THIRD-PARTY-NOTICES.md
+
+build:
+  number: ${{ build_number }}
+  string: pandoc_forge_${{ build_number }}
+  script:
+    env:
+      CARGO_PROFILE_RELEASE_STRIP: "true"
+    content:
+      # Upstream's default features but `download`: libpandoc is the package's,
+      # and nothing else is fetched or has the build's paths compiled in. (The
+      # directory sandbox then takes libpandoc.wasm from $LIBPANDOC_WASM.)
+      - if: win
+        then: cargo install --locked --no-track --path pandocrs --no-default-features --features wasm --root %LIBRARY_PREFIX%
+        else: cargo install --locked --no-track --path pandocrs --no-default-features --features wasm --root $PREFIX
+      # upstream ships no notices of the crates compiled in
+      - cd pandocrs
+      - cargo-bundle-licenses --format yaml --output ../THIRDPARTY.yml
+
+requirements:
+  build:
+    - ${{ compiler('rust') }}
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - cargo-bundle-licenses
+  host:
+    # its run_exports pin the one built against
+    - libpandoc
+
+tests:
+  - files:
+      recipe:
+        - test.py
+    requirements:
+      run:
+        - python
+    script:
+      - python test.py
+
+about:
+  homepage: https://github.com/ickc/libpandoc-rs
+  repository: https://github.com/ickc/libpandoc-rs
+  license: GPL-2.0-or-later
+  license_file:
+    - COPYING.md
+    - THIRDPARTY.yml
+    - pandadown-THIRD-PARTY-NOTICES.md
+  summary: The pandoc command, in process through libpandoc, running Rust filters without a subprocess
+
+extra:
+  compiled: true

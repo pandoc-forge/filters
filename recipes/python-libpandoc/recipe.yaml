@@ -1,0 +1,114 @@
+# Written by hand: the Python package libpandoc, its extension compiled from
+# source on each platform against the libpandoc package. (The conda name
+# `libpandoc` is the C library's.)
+context:
+  # Not released yet: a pre-release of the version in its source, from a commit,
+  # which leaves the plain number free for the release.
+  version: "0.1.0a1"
+  build_number: 0
+  commit: 8def7754f5abef792026179e988aae411124c295
+  # the pandadown compiled in (rust/Cargo.lock)
+  pandadown: 9a510844e511952f61dc12c1175c50e5e3491f07
+
+package:
+  name: python-libpandoc
+  version: ${{ version }}
+
+source:
+  - url: https://github.com/ickc/libpandoc-python/archive/${{ commit }}.tar.gz
+    sha256: 12234a28f61cc605bbd4cb9d640de60ac569617324feab98e1af326c3287bcff
+  # the notices of the code pandadown came from, which the crates' don't hold
+  - url: https://raw.githubusercontent.com/ickc/pandadown/${{ pandadown }}/THIRD-PARTY-NOTICES.md
+    sha256: d0f6a14c4566c2f74190345532fa5a3c2b3d5b4629f9da31e1bd86e7bd9d59bf
+    file_name: pandadown-THIRD-PARTY-NOTICES.md
+
+build:
+  number: ${{ build_number }}
+  string: pandoc_forge_${{ build_number }}
+  # abi3: one build a platform serves every Python from 3.11
+  python:
+    version_independent: true
+  # rattler-build takes an abi3 package's files to be one folder higher than
+  # they are installed, and would make an RPATH that misses $PREFIX/lib (the
+  # library then found only through Python's own RPATH): set here instead, from
+  # lib/pythonX.Y/site-packages/libpandoc/ to lib/
+  dynamic_linking:
+    binary_relocation: false
+  # setup.py finds libpandoc in $PREFIX (Library/ on Windows)
+  script:
+    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+    - if: linux
+      then: patchelf --force-rpath --set-rpath '$ORIGIN/../../..' $SP_DIR/libpandoc/_core.abi3.so
+    - if: osx
+      then: |
+        so=$SP_DIR/libpandoc/_core.abi3.so
+        for old in $(otool -l $so | awk '$1 == "cmd" { r = $2 == "LC_RPATH" } r && $1 == "path" { print $2 }'); do
+            install_name_tool -delete_rpath "$old" $so
+        done
+        install_name_tool -add_rpath @loader_path/../../.. $so
+        codesign --force --sign - $so
+
+requirements:
+  build:
+    - ${{ compiler('rust') }}
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - if: linux
+      then: patchelf
+  host:
+    - python ${{ python_min }}.*
+    - python-abi3
+    - pip
+    - setuptools >=77
+    - setuptools-rust >=1.10
+    - wheel
+    # its run_exports pin the one built against
+    - libpandoc
+  run:
+    - python >=${{ python_min }}
+    # (admits the pre-release on the channel, and the releases after it)
+    - panir >=0.2.0a1,<0.3
+
+tests:
+  - python:
+      imports:
+        - libpandoc
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "3.14.*"
+  - files:
+      recipe:
+        - test.py
+    requirements:
+      run:
+        - python 3.14.*
+    script:
+      - python test.py
+  # Upstream's own suite, against the installed package: src/ is left out. Its
+  # tests of libpandoc.wasm and of wasm filters skip without them.
+  - files:
+      source:
+        - tests/
+    requirements:
+      run:
+        - python ${{ python_min }}.*
+        - pytest
+        - panflute
+        - pandocfilters
+    script:
+      - pytest -v -p no:cacheprovider tests
+      - pandocpy --version
+
+about:
+  homepage: https://github.com/ickc/libpandoc-python
+  repository: https://github.com/ickc/libpandoc-python
+  license: GPL-2.0-or-later
+  license_file:
+    - COPYING.md
+    - rust/RUST-NOTICES.txt
+    - pandadown-THIRD-PARTY-NOTICES.md
+  summary: pandoc as a Python library, in process
+
+extra:
+  compiled: true
