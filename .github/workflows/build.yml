@@ -21,7 +21,26 @@ env:
   RELEASE_CHANNEL: ${{ vars.PREFIX_RELEASE_CHANNEL || 'pandoc-forge' }}
 
 jobs:
-  # Filters are noarch or repackage upstream's binaries, so one Linux job
+  # Which machines build the compiled recipes (`extra: compiled: true`), or,
+  # for a release tag, its package.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      compiled: ${{ steps.plan.outputs.compiled }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: prefix-dev/setup-pixi@v0.10.2
+        with:
+          locked: true
+
+      - id: plan
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: pixi run python scripts/build.py --plan --package "${TAG%-v*}" >> "$GITHUB_OUTPUT"
+
+  # Packages that are noarch or repackage upstream's binaries: one Linux job
   # builds them all, for every platform. Each test runs
   # upstream's own suite against pandoc-forge's pandoc from the dev channel.
   build:
@@ -51,10 +70,71 @@ jobs:
             !output/broken/**
           if-no-files-found: ignore
 
+  # Packages compiled from source: built and tested on a machine of each
+  # platform.
+  build-compiled:
+    needs: plan
+    if: github.ref_type != 'tag'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: prefix-dev/setup-pixi@v0.10.2
+        with:
+          locked: true
+
+      - name: Build
+        run: pixi run python scripts/build.py "$DEV_CHANNEL" --compiled
+
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: conda-packages-${{ matrix.platform }}
+          path: |
+            output/*/*.conda
+            !output/broken/**
+          if-no-files-found: ignore
+
+  # What the Linux job built for one platform, tested on a machine of it.
+  test-repackaged:
+    needs: [plan, build]
+    if: github.ref_type != 'tag'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: prefix-dev/setup-pixi@v0.10.2
+        with:
+          locked: true
+
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: conda-packages
+          path: packages
+        continue-on-error: true # nothing new was built
+
+      - name: Test
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: pixi run python scripts/test-built.py "$DEV_CHANNEL" packages "$PLATFORM"
+
   # Separate from the build, so that upstream test code never runs with a
   # token that can publish.
   upload-dev:
-    needs: build
+    needs: [build, build-compiled, test-repackaged]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
@@ -65,7 +145,8 @@ jobs:
 
       - uses: actions/download-artifact@v8.0.1
         with:
-          name: conda-packages
+          pattern: conda-packages*
+          merge-multiple: true
           path: packages
         continue-on-error: true # nothing new was built
 
@@ -85,10 +166,18 @@ jobs:
 
   # A release tag builds and tests its package again, against pandoc from the
   # release channel, and fails unless the recipe's version and build number
-  # are the tag's.
+  # are the tag's. A compiled package: on a machine of each platform, and each
+  # must pass before anything is uploaded.
   build-release:
+    needs: plan
     if: github.ref_type == 'tag'
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -102,6 +191,8 @@ jobs:
       - name: Build
         env:
           TAG: ${{ github.ref_name }}
+          # a compiled package: this machine's; else whichever was built
+          SUBDIR: ${{ needs.plan.outputs.compiled == 'true' && matrix.platform || '*' }}
         run: |
           pkg=${TAG%-v*}
           ver=${TAG##*-v}
@@ -110,13 +201,10 @@ jobs:
             build=${ver##*-}
             ver=${ver%-*}
           fi
-          if [[ ! -f recipes/$pkg/recipe.yaml ]]; then
-            echo "::error::No recipe for $pkg (from tag $TAG)"
-            exit 1
-          fi
           pixi run python scripts/build.py "$RELEASE_CHANNEL" --package "$pkg"
-          want=$pkg-$ver-pandoc_forge_$build.conda
-          if ! compgen -G "output/*/$want"; then
+          # (a build string may name the pandoc inside before this)
+          want="$pkg-$ver-*pandoc_forge_$build.conda"
+          if ! compgen -G "output/$SUBDIR/$want"; then
             echo "::error::Tag $TAG wants $want, but the recipe built:"
             ls output/*/*.conda
             exit 1
@@ -124,7 +212,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7.0.1
         with:
-          name: conda-release
+          name: conda-release-${{ matrix.platform }}
           path: |
             output/*/*.conda
             !output/broken/**
@@ -143,7 +231,8 @@ jobs:
 
       - uses: actions/download-artifact@v8.0.1
         with:
-          name: conda-release
+          pattern: conda-release-*
+          merge-multiple: true
           path: packages
 
       - uses: prefix-dev/setup-pixi@v0.10.2

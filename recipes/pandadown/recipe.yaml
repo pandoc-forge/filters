@@ -1,0 +1,62 @@
+# Written by hand: the program, compiled from source on each platform.
+context:
+  # Not released yet: a pre-release of the version in its source, from a commit,
+  # which leaves the plain number free for the release.
+  version: "0.1.0a1"
+  build_number: 0
+  commit: 817ac1b67ee2bc8367d665589e79f4f1452d4af7
+
+package:
+  name: pandadown
+  version: ${{ version }}
+
+source:
+  url: https://github.com/ickc/pandadown/archive/${{ commit }}.tar.gz
+  sha256: cc70778e5344e910406c0e68c6b539dbfc5a7b9a9979fa8687b81064e4665349
+
+build:
+  number: ${{ build_number }}
+  string: pandoc_forge_${{ build_number }}
+  script:
+    env:
+      # (as upstream's releases: its release profile keeps debug data)
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+      CARGO_PROFILE_RELEASE_STRIP: "true"
+    content:
+      - if: win
+        then: cargo install --locked --no-track --path . --root %LIBRARY_PREFIX%
+        else: cargo install --locked --no-track --path . --root $PREFIX
+
+requirements:
+  build:
+    - ${{ compiler('rust') }}
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+  run:
+    # It writes pandoc's JSON with API 1.24, which an older pandoc refuses.
+    - pandoc-api >=1.24,<1.25
+
+tests:
+  - files:
+      recipe:
+        - test.py
+    requirements:
+      run:
+        # the first pandoc that reads API 1.24
+        - pandoc >=3.15
+        - python
+    script:
+      - python test.py
+
+about:
+  homepage: https://github.com/ickc/pandadown
+  repository: https://github.com/ickc/pandadown
+  license: GPL-2.0-or-later
+  license_file:
+    - LICENSE.md
+    - THIRD-PARTY-NOTICES.md
+    - RUST-NOTICES.txt
+  summary: pandoc's CommonMark readers and HTML writer, and pfm, in safe Rust
+
+extra:
+  compiled: true

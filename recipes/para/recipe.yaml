@@ -91,6 +91,10 @@ tests:
           - para trust site
           - para build site -o trusted
           - grep -q 'H<sub>2</sub>O, and this is 2<sup>nd</sup>' trusted/index.html
+        else:
+          - para --version
+          - para build site -o untrusted
+          - findstr /C:"H<sub>2</sub>O, and this is 2<sup>nd</sup>" untrusted\index.html
 
 about:
   homepage: https://ickc.github.io/parasite

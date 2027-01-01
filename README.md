@@ -14,6 +14,8 @@ pandoc filters, and the packages of the projects around them, for the [pandoc-fo
 | `panflute` | [sergiocorreia/panflute](https://github.com/sergiocorreia/panflute) |
 | `pandoc-xref` | [ickc/pandoc-xref](https://github.com/ickc/pandoc-xref) |
 | `pantable` | [ickc/pantable](https://github.com/ickc/pantable) |
+| `pandadown` | [ickc/pandadown](https://github.com/ickc/pandadown), compiled |
+| `pandablack` | [ickc/pandablack](https://github.com/ickc/pandablack), compiled |
 
 ## Install
 
@@ -57,11 +59,11 @@ These are the filters' rules. `libpandoc` and `libpandoc-wasm` hold a pandoc of 
 
 **Version constraints describe interfaces, not quality.** A package constrains pandoc only for something it can't work without. A bug in some pandoc release is never a reason to refuse that pandoc: users should upgrade, but whatever pandoc they have, an environment that installs works at the API level. Its output is pandoc's responsibility. Note such bugs in a recipe comment or upstream's README instead.
 
-These filters support `pandoc-api >=1.23,<1.25`, set in [variants.yaml](variants.yaml). Each engine still requires its own API series. A single filter build can therefore work with both Quarto’s pandoc 3.10 and pandoc 3.15. The range applies to filters tested here. A compiled JSON filter that always writes API 1.24 would fail with a 1.23 reader.
+The filters support `pandoc-api >=1.23,<1.25`, set in [variants.yaml](variants.yaml). Each engine still requires its own API series. A single filter build can therefore work with both Quarto’s pandoc 3.10 and pandoc 3.15. The range applies to filters tested here. A compiled JSON filter that always writes API 1.24 would fail with a 1.23 reader.
 
 List unversioned `pandoc` in the upstream suite’s test requirements. [scripts/build.py](scripts/build.py) expands that test into three environments for the same artifact, on dev and release builds. Pandoc 3.10 covers Quarto, 3.14 covers the last 1.23 engine and 3.15 covers 1.24. Python filters must preserve the engine’s API version and metadata order on a pass-through document.
 
-For a new API, test each filter on the new engine and the older supported engines before widening the range. Update the matrix and bump build numbers for changed dependencies. Keep a narrower range for any incompatible filter and adjust the matrix and lint for that recipe.
+For a new API, test each filter on the new engine and the older supported engines before widening the range. Update the matrix and bump build numbers for changed dependencies. Keep a narrower range for any incompatible package and adjust the matrix and lint for that recipe: pandadown writes API 1.24, so it requires `pandoc-api >=1.24,<1.25` and is tested with `pandoc >=3.15`. pandablack neither reads nor writes pandoc's AST and requires none ([scripts/lint-recipes.py](scripts/lint-recipes.py)).
 
 | Kind | Example | Engine dependencies |
 |---|---|---|
@@ -104,13 +106,26 @@ Write `recipes/<package>/recipe.yaml` by hand, starting from [`recipes/pandoc-xr
 
 For a new release, update the version and every `sha256`, from the release's `SHA256SUMS`.
 
+## Adding a program compiled from source
+
+Write `recipes/<package>/recipe.yaml` by hand, starting from [`recipes/pandadown/recipe.yaml`](recipes/pandadown/recipe.yaml), and say that it is compiled:
+
+```yaml
+extra:
+  compiled: true
+```
+
+It is built and tested natively, on a GitHub runner of each platform ([scripts/build.py](scripts/build.py) names them), so its test has to run on Windows too: a Python script does. Compilers are conda-forge's, with the oldest glibc and macOS in [variants.yaml](variants.yaml). `pixi run build` leaves these recipes out; `pixi run python scripts/build.py pandoc-forge/dev --compiled` builds them for your machine.
+
+What is not released upstream is a pre-release of the version in its source (`0.1.0a1`), built from a commit.
+
 ## Adding a WebAssembly filter
 
 One in Rust is built here from its sources, once for every platform (`noarch: generic`): start from [`recipes/list-table/recipe.yaml`](recipes/list-table/recipe.yaml). conda-forge's Rust has no standard library for `wasm32-wasip1`, so the recipe takes Rust's own archive of it, of the same version. Its test runs the filter in wasmer between two pandocs, and compares it with the original where there is one.
 
 ## Publishing
 
-Every push to `main` builds what isn't already in the dev channel (`pandoc-forge/dev`, or the repository variable `PREFIX_DEV_CHANNEL`) and uploads it with prefix.dev trusted publishing. Upstream test code runs in a job with no publishing token.
+Every push to `main` builds (compiled packages, on each platform) what isn't already in the dev channel (`pandoc-forge/dev`, or the repository variable `PREFIX_DEV_CHANNEL`) and uploads it with prefix.dev trusted publishing. Before that, what Linux repackaged for macOS, Windows and ARM is tested on a machine of each. Upstream test code runs in a job with no publishing token.
 
 Releases go to the release channel (`pandoc-forge`, or the repository variable `PREFIX_RELEASE_CHANNEL`) one package at a time, from a tag `<package>-v<version>`, or `<package>-v<version>-<build>` for a build number above 0:
 
@@ -118,4 +133,4 @@ Releases go to the release channel (`pandoc-forge`, or the repository variable `
 git tag pandoc-amsthm-v3.1.1 && git push origin pandoc-amsthm-v3.1.1
 ```
 
-Release a dependency before what needs it (panflute before pantable; `libpandoc` and `libpandoc-wasm` before `para`): the tag's package is built and tested against the release channel's pandoc and packages, and the build fails unless the recipe's version and build number match the tag. The upload runs in the `release` GitHub environment, which only admits `*-v*` tags, and never overwrites a package.
+Release a dependency before what needs it (panflute before pantable; `libpandoc` and `libpandoc-wasm` before `para`): the tag's package is built and tested against the release channel's pandoc and packages, and the build fails unless the recipe's version and build number match the tag. A compiled package is built on all five platforms, and nothing is uploaded unless each of them passes. The upload runs in the `release` GitHub environment, which only admits `*-v*` tags, and never overwrites a package.
