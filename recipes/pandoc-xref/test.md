@@ -22,3 +22,5 @@ See @fig:two, [@eq:a], @thm:t and [-@sec:first]; @nowhere.
 @Fig:two is in @plain.
 
 In a formula: $c = \eqref{eq:a}$.
+
+The number alone: -@fig:one [left].
