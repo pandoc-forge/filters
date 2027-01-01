@@ -35,7 +35,7 @@ ENGINES = {"pandoc", "pandoc-wasm"}
 PANDOC_API = "pandoc-api ${{ pandoc_api }}"
 # packages that hold pandoc itself, and programs linked to one of them
 HOLDS_PANDOC = {"libpandoc", "libpandoc-wasm"}
-LINKS_PANDOC = {"para"}
+LINKS_PANDOC = {"para", "pandocrs", "python-libpandoc"}
 # programs that neither read nor write pandoc's AST
 NO_AST = {"pandablack"}
 # programs that only speak a part of pandoc_api: pandadown writes API 1.24

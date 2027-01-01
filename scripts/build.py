@@ -62,6 +62,8 @@ def main():
     parser.add_argument("--package", help="Build one release tag, even if already published")
     parser.add_argument("--compiled", action="store_true",
                         help="Build the compiled recipes, for this machine, instead of the others")
+    parser.add_argument("--local", type=Path,
+                        help="A folder of packages just built, as in output/, to take before the channel's")
     parser.add_argument("--plan", action="store_true",
                         help="Print the machines that build --package, or the compiled recipes")
     args = parser.parse_args()
@@ -82,7 +84,12 @@ def main():
                 # where it is built: one run for all platforms, or one each
                 together = compiled or "noarch" in recipe["build"]
                 runs.append((together, path))
-        common = ["--variant-config", "variants.yaml",
+        local = []
+        # a compiled package may need one that no channel has yet
+        if args.local and any(args.local.glob("*/*.conda")):
+            subprocess.run(["rattler-index", "fs", args.local], check=True)
+            local = ["-c", args.local.resolve().as_uri()]
+        common = ["--variant-config", "variants.yaml", *local,
                   "-c", f"https://prefix.dev/{args.channel}", "-c", "conda-forge",
                   "--output-dir", "output"]
         if not args.package:
