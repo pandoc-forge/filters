@@ -19,3 +19,8 @@ note.write_bytes(UNTIDY)
 run("pandablack", "--no-cache", "note.md")
 assert note.read_bytes() == TIDY, note.read_bytes()
 run("pandablack", "--no-cache", "--check", "note.md")
+
+# a reference link within a filled line (an internal error in 0.1.0a1)
+pathlib.Path(".panblack.yaml").write_text("- paths: [.]\n  pandoc: {from: pfm, wrap: auto}\n")
+note.write_bytes(b"one two [x] three\n\n[x]: /u\n")
+run("pandablack", "--no-cache", "note.md")
