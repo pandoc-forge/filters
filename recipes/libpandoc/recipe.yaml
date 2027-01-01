@@ -1,0 +1,109 @@
+# Written by hand: upstream's release archives, repackaged. pandoc is linked
+# into the library; api-version.json in the archive says which AST it speaks.
+context:
+  version: "0.1.1"
+  build_number: 0
+  # of the pandoc inside (libpandoc's pins.env at the release)
+  pandoc_version: "3.15"
+  api_version: "1.24"
+  release: https://github.com/ickc/libpandoc/releases/download/v${{ version }}/libpandoc
+
+package:
+  name: libpandoc
+  version: ${{ version }}
+
+source:
+  - if: linux and x86_64
+    then:
+      url: ${{ release }}-linux-64.tar.gz
+      sha256: "160e8c38399dd1b5a2c2f79bdd5ee411a21a5117293a3fc5e6d86090bb2752b4"
+  - if: linux and aarch64
+    then:
+      url: ${{ release }}-linux-aarch64.tar.gz
+      sha256: "2bd67836f7440a420df12d86b05adb0560ddb0befd37611ce052e9c646c4b7c3"
+  - if: osx and x86_64
+    then:
+      url: ${{ release }}-osx-64.tar.gz
+      sha256: "d2f46978b4eb3f1d80ea8bc6bf945d5c96558ed858588cb714b5470447c6245a"
+  - if: osx and arm64
+    then:
+      url: ${{ release }}-osx-arm64.tar.gz
+      sha256: "46ccf03f37cab0294cedd8a9e7b07369d711828bcf95404a82b5a5a85dc5feac"
+  - if: win and x86_64
+    then:
+      url: ${{ release }}-win-64.tar.gz
+      sha256: "d88ad01913380fc5de50ca235735965972f19ac5248c3d2c26d1ae9416e9ea4c"
+
+build:
+  number: ${{ build_number }}
+  # names the pandoc inside
+  string: pandoc${{ pandoc_version | replace(".", "_") }}_pandoc_forge_${{ build_number }}
+  dynamic_linking:
+    # the bundled Haskell libraries are found through $ORIGIN RPATHs
+    binary_relocation: false
+  # (built on Linux for every platform: BUILD_PREFIX's shell is bash)
+  script:
+    - if: win
+      then:
+        - mkdir -p $PREFIX/Library/share
+        - cp -R bin include lib $PREFIX/Library/
+        - cp -R share/libpandoc $PREFIX/Library/share/
+        # upstream ships the export list alone: the import library is made here
+        - llvm-dlltool -m i386:x86-64 -D pandoc.dll -d lib/pandoc.def -l $PREFIX/Library/lib/pandoc.lib
+      else:
+        - cp -R include lib share $PREFIX/
+
+requirements:
+  build:
+    - if: win
+      then: llvm-tools
+  run:
+    # (the floors of upstream's binaries)
+    - if: linux
+      then:
+        - __glibc >=2.28,<3.0.a0
+        - gmp
+        - libgcc
+        - libstdcxx
+        - zlib
+    # (macOS has zlib and libffi, and gmp is linked in)
+    - if: osx
+      then: __osx >=15.0
+    # the pandoc API (pandoc-types major.minor) of the AST this library speaks
+    - pandoc-api ${{ api_version }}.*
+  run_exports:
+    - libpandoc ==${{ version }} *pandoc${{ pandoc_version | replace(".", "_") }}_*
+
+tests:
+  - package_contents:
+      include:
+        - libpandoc.h
+      lib:
+        - pandoc
+      files:
+        - if: unix
+          then: share/libpandoc/api-version.json
+          else: Library/share/libpandoc/api-version.json
+  - script:
+      - if: unix
+        then:
+          - $CC -o smoke "$PREFIX/share/libpandoc/examples/smoke.c" -I"$PREFIX/include" -L"$PREFIX/lib" -lpandoc $LDFLAGS
+          - ./smoke
+          - grep -q '\[1,24' "$PREFIX/share/libpandoc/api-version.json"
+    requirements:
+      run:
+        - ${{ compiler("c") }}
+
+about:
+  homepage: https://github.com/ickc/libpandoc
+  repository: https://github.com/ickc/libpandoc
+  license: GPL-2.0-or-later
+  license_file:
+    - COPYING.md
+    - THIRD-PARTY-NOTICES
+  summary: pandoc as a C library
+  description: |
+    A shared library exposing pandoc ${{ pandoc_version }} through a small,
+    stable C ABI: conversions with defaults-file options or command-line
+    arguments, and queries. Its AST is pandoc's JSON; see panir for it as
+    types in other languages.
