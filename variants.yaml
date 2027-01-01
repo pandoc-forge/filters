@@ -5,3 +5,20 @@ pandoc_api:
 # Kept equal to conda-forge's python_min, whose packages they install with.
 python_min:
   - "3.11"
+# For the compiled packages: conda-forge's compilers. The family's floors are
+# glibc 2.28 and macOS 15.
+c_compiler:
+  - if: win
+    then: vs2022
+c_stdlib:
+  - if: linux
+    then: sysroot
+  - if: osx
+    then: macosx_deployment_target
+  - if: win
+    then: vs
+c_stdlib_version:
+  - if: linux
+    then: "2.28"
+  - if: osx
+    then: "15.0"

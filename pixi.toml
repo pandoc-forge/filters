@@ -2,7 +2,7 @@
 name = "pandoc-forge-filters"
 description = "pandoc filters for the pandoc-forge conda channel"
 channels = ["conda-forge"]
-platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64"]
+platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
 
 [dependencies]
 python = ">=3.12"
