@@ -34,7 +34,7 @@ ENGINES = {"pandoc", "pandoc-wasm"}
 PANDOC_API = "pandoc-api ${{ pandoc_api }}"
 # packages that hold pandoc itself, and programs linked to one of them
 HOLDS_PANDOC = {"libpandoc", "libpandoc-wasm"}
-LINKS_PANDOC = set()
+LINKS_PANDOC = {"para"}
 
 
 def specs(entries):

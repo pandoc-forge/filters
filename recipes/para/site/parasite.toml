@@ -1,0 +1,6 @@
+[site]
+title = "A made-up site"
+
+# pandoc's own reader, not pandadown's
+[read]
+from = "markdown"
