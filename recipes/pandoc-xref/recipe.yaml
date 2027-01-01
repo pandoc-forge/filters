@@ -1,7 +1,7 @@
 # Written by hand: upstream's release archives, repackaged. The programs are
 # static (Linux) or need the system alone, and the wasm is the same everywhere.
 context:
-  version: "0.3.0"
+  version: "0.3.1"
   build_number: 0
   release: https://github.com/ickc/pandoc-xref/releases/download/v${{ version }}/pandoc-xref-${{ version }}
 
@@ -13,26 +13,26 @@ source:
   - if: linux and x86_64
     then:
       url: ${{ release }}-linux-64.tar.gz
-      sha256: "5b19bb2c8c4d8ddea1780777af7f98d8c2c61796d0a7f8da17208951147da511"
+      sha256: "288a93c3d541e56ce43e7537bde40c8d3373a8a0cd34e391f5a9379062fee65f"
   - if: linux and aarch64
     then:
       url: ${{ release }}-linux-aarch64.tar.gz
-      sha256: "47dc914965911a9639211b75647105bae31cb7664d299ece69cf0aa191395f15"
+      sha256: "4843ab1a7cf6f321b34f35888ff6550f9ec94e705aa29e9e7234b68b843852fd"
   - if: osx and x86_64
     then:
       url: ${{ release }}-osx-64.tar.gz
-      sha256: "2a1d4b57d7568dcfefbc756a6e4116dfb020ce27930326ec7ca637e90d748aa3"
+      sha256: "20f114c53e1ab454e76e1cb5b83d663efa677b9987ad1a7f391c123121692835"
   - if: osx and arm64
     then:
       url: ${{ release }}-osx-arm64.tar.gz
-      sha256: "5ea2b1f57447c07e11db316a81bf764dc52d4d90c377df74c47d57ee77964d34"
+      sha256: "062b97de08f3a17194cff030fafb647f8cc1be3c90961844419bcbbcd37d4132"
   - if: win and x86_64
     then:
       url: ${{ release }}-win-64.tar.gz
-      sha256: "14987f55e7a5b695344aabd63e6ef5553cb8f85ec2583beb2d342b9057955948"
+      sha256: "ce7370b8561a33123d07193900c2751b4783e3a7c8da546e4e648006d25957e9"
   # the filter as wasm
   - url: ${{ release }}-noarch.tar.gz
-    sha256: "071364e63c17c23e93b241a8862cfe033cca6417cd1de1732bf5a2befa7a2ec3"
+    sha256: "214c18bd6c75b7dd0ffa02b789804868d4d6f55cde2b9177bcc0afb034e9e917"
     target_directory: noarch
 
 build:
@@ -74,6 +74,7 @@ tests:
       - "grep '^See Figure.*2, (Equation.*(1)), Theorem.*1 and 1; @nowhere.$' out.txt"
       - "grep '^Figure.*2 is in Plain.$' out.txt"
       - "grep '^In a formula: c.*(1).$' out.txt"
+      - "grep '^The number alone: 1 (left).$' out.txt"
 
 about:
   homepage: https://github.com/ickc/pandoc-xref
