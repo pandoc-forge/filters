@@ -92,9 +92,15 @@ tests:
           - para build site -o trusted
           - grep -q 'H<sub>2</sub>O, and this is 2<sup>nd</sup>' trusted/index.html
         else:
+          # (Windows finds the settings' folders under this, if they exist)
+          - set "USERPROFILE=%CD%\home"
+          - mkdir home\AppData\Roaming home\AppData\Local
           - para --version
           - para build site -o untrusted
           - findstr /C:"H<sub>2</sub>O, and this is 2<sup>nd</sup>" untrusted\index.html
+          - para trust site
+          - para build site -o trusted
+          - findstr /C:"H<sub>2</sub>O, and this is 2<sup>nd</sup>" trusted\index.html
 
 about:
   homepage: https://ickc.github.io/parasite
