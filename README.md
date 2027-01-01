@@ -7,6 +7,7 @@ pandoc filters, and the packages of the projects around them, for the [pandoc-fo
 | `libpandoc` | [ickc/libpandoc](https://github.com/ickc/libpandoc): pandoc as a C library |
 | `libpandoc-wasm` | [ickc/libpandoc](https://github.com/ickc/libpandoc): the same, as WebAssembly, in `share/libpandoc/` |
 | `list-table` | [pandoc-ext/list-table](https://github.com/pandoc-ext/list-table), as WebAssembly: the port in [ickc/panir-filters](https://github.com/ickc/panir-filters) |
+| `panclude` | [ickc/panclude](https://github.com/ickc/panclude): the `include` attribute, a Lua filter. A pre-release, from a commit |
 | `pandoc-amsthm` | [ickc/pandoc-amsthm](https://github.com/ickc/pandoc-amsthm) |
 | `panir` | [ickc/panir](https://github.com/ickc/panir): pandoc's AST as checked Python types. A pre-release, from a commit |
 | `panflute` | [sergiocorreia/panflute](https://github.com/sergiocorreia/panflute) |

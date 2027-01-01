@@ -1,0 +1,56 @@
+# Written by hand: panclude is not a Quarto extension, and has no release yet.
+context:
+  # A pre-release, from a commit: the plain 0.1.0 stays free for the release.
+  version: "0.1.0a1"
+  build_number: 0
+  commit: d2956c5b872b594b02aebfea1506da68176da088
+
+package:
+  name: panclude
+  version: ${{ version }}
+
+source:
+  url: https://github.com/ickc/panclude/archive/${{ commit }}.tar.gz
+  sha256: 813ca21da11462a80ef10be75237a713a37174e02a0b720ef071f320363260dc
+
+build:
+  number: ${{ build_number }}
+  noarch: generic
+  string: pandoc_forge_${{ build_number }}
+  script:
+    - mkdir -p $PREFIX/share/pandoc/filters
+    - install -m 644 panclude.lua $PREFIX/share/pandoc/filters/panclude.lua
+    # (the cases hold symlinks, which a package's test files may not: packed
+    # for the test)
+    - tar -cf suite.tar .gitattributes spec tests
+
+requirements:
+  run:
+    - pandoc-api ${{ pandoc_api }}
+  run_constraints:
+    # the first with pandoc.log, through which the filter warns
+    - pandoc >=3.2
+    - pandoc-wasm >=3.2
+
+tests:
+  - package_contents:
+      files:
+        - share/pandoc/filters/panclude.lua
+  # Upstream's conformance cases, against the installed filter.
+  - files:
+      source:
+        - suite.tar
+    requirements:
+      run:
+        - pandoc
+    script:
+      - tar -xf suite.tar
+      - cp $PREFIX/share/pandoc/filters/panclude.lua panclude.lua
+      - pandoc lua spec/run.lua spec/cases_spec.lua
+
+about:
+  homepage: https://github.com/ickc/panclude
+  repository: https://github.com/ickc/panclude
+  license: BSD-3-Clause
+  license_file: LICENSE
+  summary: One include attribute for pandoc documents, as a Lua filter
