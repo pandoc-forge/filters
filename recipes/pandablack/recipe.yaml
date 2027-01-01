@@ -1,0 +1,66 @@
+# Written by hand: the program, compiled from source on each platform.
+context:
+  # Not released yet: a pre-release of the version in its source, from a commit,
+  # which leaves the plain number free for the release.
+  version: "0.1.0a1"
+  build_number: 0
+  commit: 65046873429d1a6fc7a52e27924c82cae5949d78
+  # the commit in its .github/pandadown-rev
+  pandadown: 65a0cac0ce367fe57410ee47c209fa526f721af6
+
+package:
+  name: pandablack
+  version: ${{ version }}
+
+source:
+  - url: https://github.com/ickc/pandablack/archive/${{ commit }}.tar.gz
+    sha256: 57d423528967631d6bbc83cad6ce2707d01ab35e8b416702c4682fd7d6ea1ae3
+    target_directory: pandablack
+  # (beside it, where its workspace looks for it)
+  - url: https://github.com/ickc/pandadown/archive/${{ pandadown }}.tar.gz
+    sha256: 231bc7b7ec03eb7fc9f752763f5f66e14b0458b28a1276b216bb799de9d27123
+    target_directory: pandadown
+
+build:
+  number: ${{ build_number }}
+  string: pandoc_forge_${{ build_number }}
+  script:
+    env:
+      CARGO_PROFILE_RELEASE_STRIP: "true"
+    content:
+      - cd pandablack
+      - if: win
+        then: cargo install --locked --no-track --path crates/pandablack-cli --root %LIBRARY_PREFIX%
+        else: cargo install --locked --no-track --path crates/pandablack-cli --root $PREFIX
+
+requirements:
+  build:
+    - ${{ compiler('rust') }}
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+  # No pandoc and no pandoc-api: it formats markdown, and neither reads nor
+  # writes pandoc's AST.
+
+tests:
+  - files:
+      recipe:
+        - test.py
+    requirements:
+      run:
+        - python
+    script:
+      - python test.py
+
+about:
+  homepage: https://github.com/ickc/pandablack
+  repository: https://github.com/ickc/pandablack
+  license: GPL-2.0-or-later
+  license_file:
+    - pandablack/LICENSE.md
+    - pandablack/RUST-NOTICES.txt
+    # what pandadown's code came from: part of the program
+    - pandadown/THIRD-PARTY-NOTICES.md
+  summary: A black-like Markdown formatter on pandadown
+
+extra:
+  compiled: true
