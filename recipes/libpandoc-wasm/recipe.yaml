@@ -1,13 +1,13 @@
 # Written by hand: upstream's release of libpandoc.wasm, as it is. Its path,
 # share/libpandoc/libpandoc.wasm, is where para and Panda look for it.
 context:
-  version: "0.1.1"
+  version: "0.2.0"
   build_number: 0
   # of the pandoc inside (libpandoc's pins.env at the release)
   pandoc_version: "3.15"
   api_version: "1.24"
   # the release's commit, for its licence and its Node host, which tests
-  commit: 699383fd19f6856541cab65f71eef00b15274338
+  commit: 3eed6ce72b895d78c25a77fe1271978cdefec51c
   release: https://github.com/ickc/libpandoc/releases/download/v${{ version }}
 
 package:
@@ -16,13 +16,13 @@ package:
 
 source:
   - url: ${{ release }}/libpandoc.wasm
-    sha256: "4e3b999ff885c28006dd8f3bfc6ad7a05ecd90f634b6cbefd90b788c0d5f567a"
+    sha256: "6a238c010bc677c925fe392f1a66bf07911e1f797e9febd47ea1a2b6140e9f23"
   - url: ${{ release }}/libpandoc-pyodide.mjs
-    sha256: "b820d93c221071177fadc6933f0b3edb00a80fba55b3c0e1b6ed8b364030b9c0"
+    sha256: "2c5830791a54e886b236c6fdd4b1a58ed46f01f5b8485c13e32ca87ede0b60ae"
   - url: ${{ release }}/libpandoc-wasm-THIRD-PARTY-NOTICES.txt
     sha256: "c1d2ec37cb747e06a487b970cd7acf08cd46af5dc8cf032daf72d7fd42196447"
   - url: https://github.com/ickc/libpandoc/archive/${{ commit }}.tar.gz
-    sha256: "6268b5715778a5c645ba5a12566c93096cd7eeab0780e78da5ace23fc47efe6e"
+    sha256: "dc641fa63659b75365eba84e39894bcb4a57dd346f00d4ff455f8353592b0c8d"
     target_directory: upstream
 
 build:
