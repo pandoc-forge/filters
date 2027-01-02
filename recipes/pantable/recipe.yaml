@@ -1,7 +1,7 @@
 # Written by hand: Python packages aren't generated from filters.yaml.
 context:
-  version: "0.15.0"
-  build_number: 2
+  version: "0.16.0"
+  build_number: 0
 
 package:
   name: pantable
@@ -9,7 +9,7 @@ package:
 
 source:
   url: https://github.com/ickc/pantable/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: 6e7d66304aedf918fd9a83765178e0b0462e88f5e5bcaebcc39bac30bdaaa7f8
+  sha256: 8d913f5f2c82aa7dc32236f4c357ce7d85aecd59a6150f3ee006a31ee89e1cf1
 
 build:
   number: ${{ build_number }}
