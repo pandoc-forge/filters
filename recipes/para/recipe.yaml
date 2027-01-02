@@ -1,7 +1,7 @@
 # Written by hand: upstream's release archives, repackaged, without the
 # libpandoc they carry, which is the libpandoc package's, byte for byte.
 context:
-  version: "0.6.0"
+  version: "0.7.0"
   build_number: 0
   release: https://github.com/ickc/parasite/releases/download/v${{ version }}/para
   # what upstream's release was built against (share/doc/para/BUILDINFO)
@@ -16,23 +16,23 @@ source:
   - if: linux and x86_64
     then:
       url: ${{ release }}-linux-64.tar.gz
-      sha256: "c652a19a00f2d0893cadd1a4331a1379d21e4abfe6deab46132f40671749f48a"
+      sha256: "20c44f9701731ffd14abdb1512653b33b7096f743fd3894cf07552aae0f78295"
   - if: linux and aarch64
     then:
       url: ${{ release }}-linux-aarch64.tar.gz
-      sha256: "910831457549bbac143f207dfc8c047b6a2b872946a04c71fe92908e9a311b9f"
+      sha256: "0e0a0bbaecf3186ce02cbae55d439f8c1d5bd6d5fd6be623d2f2c845413c33c0"
   - if: osx and x86_64
     then:
       url: ${{ release }}-osx-64.tar.gz
-      sha256: "40b23c0fd05da027a0f8c26866707156157210feffff6790a3f2a66bbe14fc68"
+      sha256: "75fae4f0b6c910d0f2fc7a6b07cea63ed4b22258d40121a2ba1de0cd4f7262da"
   - if: osx and arm64
     then:
       url: ${{ release }}-osx-arm64.tar.gz
-      sha256: "5c4e02509e2d305534451a2820e9c264593560ee21f25e0f4467133ef0adb6be"
+      sha256: "ef0e0c066fdf68c42f33dcec5bc50fb429ce9f1792dd0e356f9e7aa3c5f3fad9"
   - if: win and x86_64
     then:
       url: ${{ release }}-win-64.tar.gz
-      sha256: "ed727cc46413f114195234a6e7522736ad5c3b1476ea905555e79b13f885ce93"
+      sha256: "cff5816445f532205db05ce0b5b89dbe738b277f1491e9cb5ea067c7f4ac6b66"
 
 build:
   number: ${{ build_number }}
@@ -44,12 +44,9 @@ build:
   script:
     - if: win
       then:
-        # beside pandoc.dll. para looks for its wasm in share/ next to the
-        # folder it is in, where the noarch libpandoc-wasm can't put it: this
-        # package carries its own copy there
-        - mkdir -p $PREFIX/Library/bin $PREFIX/Library/share/libpandoc $PREFIX/Library/share/doc/para
+        # beside pandoc.dll
+        - mkdir -p $PREFIX/Library/bin $PREFIX/Library/share/doc/para
         - cp bin/para.exe $PREFIX/Library/bin/
-        - cp share/libpandoc/libpandoc.wasm $PREFIX/Library/share/libpandoc/
         - cp share/doc/para/README.md share/doc/para/BUILDINFO $PREFIX/Library/share/doc/para/
       else:
         - mkdir -p $PREFIX/bin $PREFIX/share/doc/para
@@ -60,8 +57,7 @@ requirements:
   run:
     - libpandoc ==${{ libpandoc }} ${{ pandoc_build }}
     # (the sandbox an untrusted site is built in)
-    - if: unix
-      then: libpandoc-wasm ==${{ libpandoc }} ${{ pandoc_build }}
+    - libpandoc-wasm ==${{ libpandoc }} ${{ pandoc_build }}
     - if: linux
       then:
         - __glibc >=2.28,<3.0.a0
@@ -72,9 +68,7 @@ tests:
       files:
         - if: unix
           then: bin/para
-          else:
-            - Library/bin/para.exe
-            - Library/share/libpandoc/libpandoc.wasm
+          else: Library/bin/para.exe
   - files:
       recipe:
         - site/
@@ -111,9 +105,4 @@ about:
   license_file:
     - share/doc/para/LICENSE.md
     - share/doc/para/THIRD-PARTY-NOTICES.txt
-    # (of the wasm the Windows package carries)
-    - if: win
-      then:
-        - share/doc/para/libpandoc-COPYING.md
-        - share/doc/para/libpandoc-wasm-THIRD-PARTY-NOTICES.txt
   summary: A static site generator on pandoc
