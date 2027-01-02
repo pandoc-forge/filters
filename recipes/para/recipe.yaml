@@ -1,11 +1,11 @@
 # Written by hand: upstream's release archives, repackaged, without the
 # libpandoc they carry, which is the libpandoc package's, byte for byte.
 context:
-  version: "0.7.0"
+  version: "0.7.1"
   build_number: 0
   release: https://github.com/ickc/parasite/releases/download/v${{ version }}/para
   # what upstream's release was built against (share/doc/para/BUILDINFO)
-  libpandoc: "0.1.1"
+  libpandoc: "0.2.0"
   pandoc_build: pandoc3_15_pandoc_forge_*
 
 package:
@@ -16,23 +16,23 @@ source:
   - if: linux and x86_64
     then:
       url: ${{ release }}-linux-64.tar.gz
-      sha256: "20c44f9701731ffd14abdb1512653b33b7096f743fd3894cf07552aae0f78295"
+      sha256: "4e61339ad4cce236a5aa411c7dc4010c24a223876ce5d5af12de105cf39e6e2e"
   - if: linux and aarch64
     then:
       url: ${{ release }}-linux-aarch64.tar.gz
-      sha256: "0e0a0bbaecf3186ce02cbae55d439f8c1d5bd6d5fd6be623d2f2c845413c33c0"
+      sha256: "0c541b9c73997e4b35ac0e1ac9e0468495bcc75b75c3d4e9c3c6f1d03a3bedff"
   - if: osx and x86_64
     then:
       url: ${{ release }}-osx-64.tar.gz
-      sha256: "75fae4f0b6c910d0f2fc7a6b07cea63ed4b22258d40121a2ba1de0cd4f7262da"
+      sha256: "13039c833aa2f6fa642b22a33a023ef0d585c3c12369da2ac3de71062318f33d"
   - if: osx and arm64
     then:
       url: ${{ release }}-osx-arm64.tar.gz
-      sha256: "ef0e0c066fdf68c42f33dcec5bc50fb429ce9f1792dd0e356f9e7aa3c5f3fad9"
+      sha256: "702c0ad62c1ee2edc02769cd9076b67c150bccccc1405f383da8eb8c2125675a"
   - if: win and x86_64
     then:
       url: ${{ release }}-win-64.tar.gz
-      sha256: "cff5816445f532205db05ce0b5b89dbe738b277f1491e9cb5ea067c7f4ac6b66"
+      sha256: "aa2bc4180df6d4ed466a43a7d109c7f356028699016b27fe2629b2bf570219fa"
 
 build:
   number: ${{ build_number }}
