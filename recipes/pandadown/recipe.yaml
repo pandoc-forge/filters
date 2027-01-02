@@ -2,9 +2,9 @@
 context:
   # Not released yet: a pre-release of the version in its source, from a commit,
   # which leaves the plain number free for the release.
-  version: "0.1.0a1"
+  version: "0.1.0a2"
   build_number: 0
-  commit: 817ac1b67ee2bc8367d665589e79f4f1452d4af7
+  commit: b98bf94409d751e51fefb087416b616f11541787
 
 package:
   name: pandadown
@@ -12,7 +12,7 @@ package:
 
 source:
   url: https://github.com/ickc/pandadown/archive/${{ commit }}.tar.gz
-  sha256: cc70778e5344e910406c0e68c6b539dbfc5a7b9a9979fa8687b81064e4665349
+  sha256: 9dd43a9ef7ea0bab30a876998d301a0983ba922de75a1cf24f57580cf952765a
 
 build:
   number: ${{ build_number }}

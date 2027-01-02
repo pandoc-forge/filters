@@ -1,9 +1,9 @@
 # Written by hand: panclude is not a Quarto extension, and has no release yet.
 context:
   # A pre-release, from a commit: the plain 0.1.0 stays free for the release.
-  version: "0.1.0a1"
+  version: "0.1.0a2"
   build_number: 0
-  commit: d2956c5b872b594b02aebfea1506da68176da088
+  commit: 7d797023a403fc3ecd50a41c5ac50cd793d3db0e
 
 package:
   name: panclude
@@ -11,7 +11,7 @@ package:
 
 source:
   url: https://github.com/ickc/panclude/archive/${{ commit }}.tar.gz
-  sha256: 813ca21da11462a80ef10be75237a713a37174e02a0b720ef071f320363260dc
+  sha256: 46b4f2afbb8138fec077b1644765a6b8fb73a36155b71b7ff6fb409cbddf2aac
 
 build:
   number: ${{ build_number }}

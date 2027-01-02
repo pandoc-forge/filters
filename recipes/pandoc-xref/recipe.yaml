@@ -1,7 +1,7 @@
 # Written by hand: upstream's release archives, repackaged. The programs are
 # static (Linux) or need the system alone, and the wasm is the same everywhere.
 context:
-  version: "0.3.1"
+  version: "0.4.0"
   build_number: 0
   release: https://github.com/ickc/pandoc-xref/releases/download/v${{ version }}/pandoc-xref-${{ version }}
 
@@ -13,26 +13,26 @@ source:
   - if: linux and x86_64
     then:
       url: ${{ release }}-linux-64.tar.gz
-      sha256: "288a93c3d541e56ce43e7537bde40c8d3373a8a0cd34e391f5a9379062fee65f"
+      sha256: "6cbec008a9a44022bb9dee66ba47004eb094d9d6b348932bbfcab89e69dec76f"
   - if: linux and aarch64
     then:
       url: ${{ release }}-linux-aarch64.tar.gz
-      sha256: "4843ab1a7cf6f321b34f35888ff6550f9ec94e705aa29e9e7234b68b843852fd"
+      sha256: "446c7a8deb0773eadb1b5733153fd539f845f7efc8e921259950e5c4b7dc866e"
   - if: osx and x86_64
     then:
       url: ${{ release }}-osx-64.tar.gz
-      sha256: "20f114c53e1ab454e76e1cb5b83d663efa677b9987ad1a7f391c123121692835"
+      sha256: "1e005bf065befa7a5f763de0a9d52339c267d768500e976e5d1421b63534234e"
   - if: osx and arm64
     then:
       url: ${{ release }}-osx-arm64.tar.gz
-      sha256: "062b97de08f3a17194cff030fafb647f8cc1be3c90961844419bcbbcd37d4132"
+      sha256: "0e9172462aa1ce931270fc0564b3b357a10f040b24b52a472a34548e5199a585"
   - if: win and x86_64
     then:
       url: ${{ release }}-win-64.tar.gz
-      sha256: "ce7370b8561a33123d07193900c2751b4783e3a7c8da546e4e648006d25957e9"
+      sha256: "4898736e8d94d6b71775d6a92850b76c93ebbda62e68e5412a270b39e5e1e71a"
   # the filter as wasm
   - url: ${{ release }}-noarch.tar.gz
-    sha256: "214c18bd6c75b7dd0ffa02b789804868d4d6f55cde2b9177bcc0afb034e9e917"
+    sha256: "097db3140ac37602626b98efe7972cbc93d514eb9d32de2d724544565c307a8e"
     target_directory: noarch
 
 build:

@@ -2,12 +2,12 @@
 # WebAssembly, for hosts that run filters in a sandbox. The original, a Lua
 # filter and Quarto extension, is what to use with pandoc itself.
 context:
-  version: "0.1.0"
+  version: "0.1.1"
   build_number: 0
   # conda-forge has Rust, without this target's standard library: Rust's own
   # archive of it, which must be of the same version.
   rust: "1.100.1"
-  commit: 377ff8425607c1ccccf8dc4bb648641e50a36de6
+  commit: 8efefb27128da3caf1e2c6dc807abfd2b860db3f
   panir: bc3c8bfa9e43809e33b6cde6dbc8aa209dfb44cb
 
 package:
@@ -16,7 +16,7 @@ package:
 
 source:
   - url: https://github.com/ickc/panir-filters/archive/${{ commit }}.tar.gz
-    sha256: e4d62da7536f673deb68b9cb248ba5b946a20415382cdb926dc833db4091da03
+    sha256: 36c817720773db480ea844658763475fb7b6f58a9af93e202569899b349aa4fc
     target_directory: panir-filters
   # (beside it, where its workspace looks for it)
   - url: https://github.com/ickc/panir/archive/${{ panir }}.tar.gz
