@@ -4,6 +4,7 @@ pandoc filters, and the packages of the projects around them, for the [pandoc-fo
 
 | Package | Upstream |
 |---|---|
+| `csv-table` | [ickc/csv-table](https://github.com/ickc/csv-table): CSV as tables |
 | `libpandoc` | [ickc/libpandoc](https://github.com/ickc/libpandoc): pandoc as a C library |
 | `libpandoc-wasm` | [ickc/libpandoc](https://github.com/ickc/libpandoc): the same, as WebAssembly, in `share/libpandoc/` |
 | `list-table` | [pandoc-ext/list-table](https://github.com/pandoc-ext/list-table), as WebAssembly: the port in [ickc/panir-filters](https://github.com/ickc/panir-filters) |
@@ -49,7 +50,7 @@ pixi add pantable
 pandoc -F pantable ...
 ```
 
-pandoc-xref, compiled, is there for each platform, Windows too. Its package also has the filter as WebAssembly in `share/pandoc/filters/`, for hosts that run filters in a sandbox.
+pandoc-xref and csv-table, compiled, are there for each platform, Windows too. Their packages also have the filter as WebAssembly in `share/pandoc/filters/`, for hosts that run filters in a sandbox.
 
 list-table is WebAssembly alone, for the same hosts. pandoc does not run it: with pandoc itself, use the original, a Lua filter.
 

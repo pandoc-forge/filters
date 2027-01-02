@@ -1,0 +1,85 @@
+# Written by hand: upstream's release archives, repackaged. The program is
+# static (Linux) or needs the system alone, and the wasm is the same everywhere.
+context:
+  version: "0.1.0"
+  build_number: 0
+  release: https://github.com/ickc/csv-table/releases/download/v${{ version }}/csv-table-${{ version }}
+
+package:
+  name: csv-table
+  version: ${{ version }}
+
+source:
+  - if: linux and x86_64
+    then:
+      url: ${{ release }}-linux-64.tar.gz
+      sha256: "a4abf5ab2ebe0f0b2619e7259ac0faa2cdb6a2dd9882c563146ca554020b1104"
+  - if: linux and aarch64
+    then:
+      url: ${{ release }}-linux-aarch64.tar.gz
+      sha256: "5254c7c5b6f07201b6c8985e5f661f891d7c4cd39b46ca402218e533a455e106"
+  - if: osx and x86_64
+    then:
+      url: ${{ release }}-osx-64.tar.gz
+      sha256: "6c5ea793f7e9767c350c96bcaa1bf960279a28c163a60c5626200d2332081ae7"
+  - if: osx and arm64
+    then:
+      url: ${{ release }}-osx-arm64.tar.gz
+      sha256: "be0f297e63d828c355aaa137a5a968e6475ba99be1557666c7c13abf81575fe1"
+  - if: win and x86_64
+    then:
+      url: ${{ release }}-win-64.tar.gz
+      sha256: "cbd35d15cf34977e3a052cc2d7241ad41d584695c1f9d52ce33992c0ad9c9bda"
+  # the filter as wasm
+  - url: ${{ release }}-noarch.tar.gz
+    sha256: "6b767a3f55ff88d1799d4f61aa9e3ee8a13d0e3a798a9eea584a48cebe7755c3"
+    target_directory: noarch
+
+build:
+  number: ${{ build_number }}
+  string: pandoc_forge_${{ build_number }}
+  dynamic_linking:
+    binary_relocation: false
+  # (built on Linux for every platform: BUILD_PREFIX's shell is bash)
+  script:
+    - if: win
+      then:
+        - mkdir -p $PREFIX/Library/bin $PREFIX/share
+        - cp csv-table.exe $PREFIX/Library/bin/
+      else:
+        - mkdir -p $PREFIX/bin $PREFIX/share
+        - install -m 755 csv-table $PREFIX/bin/
+    - cp -R noarch/share/pandoc $PREFIX/share/
+
+requirements:
+  run:
+    # A JSON filter: pandoc runs it. It reads and writes both API series as it
+    # is given them.
+    - pandoc
+    - pandoc-api ${{ pandoc_api }}
+
+tests:
+  - package_contents:
+      files:
+        - share/pandoc/filters/csv-table.wasm
+  - files:
+      recipe:
+        - test.md
+    requirements:
+      run:
+        - pandoc
+    script:
+      - pandoc -F csv-table -t html -o out.html test.md
+      - grep '<table id="tbl:chi">' out.html
+      - grep '<caption>.*<em>two</em> tests' out.html
+      - grep '<td style="text-align:\s*right;">1.25</td>' out.html
+      - grep '<th.*>A, or B</th>' out.html
+
+about:
+  homepage: https://github.com/ickc/csv-table
+  repository: https://github.com/ickc/csv-table
+  license: BSD-3-Clause
+  license_file:
+    - LICENSE
+    - RUST-NOTICES.txt
+  summary: CSV as tables in pandoc documents, with captions, row heads, alignment and widths
